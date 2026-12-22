@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">InmoCustom</string>
+
+    <!-- connection status -->
+    <string name="status_off">Disconnected</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_waiting">Waiting to reconnect</string>
+    <string name="status_gave_up">Reconnect stopped</string>
+    <string name="detail_attempt">Connection attempt #%1$d</string>
+    <string name="detail_dropped">Connection lost – reconnecting</string>
+    <string name="detail_gave_up">Reconnect failed for 5 minutes – waiting for a Bluetooth event or a manual connect</string>
+    <string name="detail_failed_wait">%1$d failures – waiting to retry</string>
+    <string name="retry_in"> · retry in %1$ds</string>
+    <string name="glass_battery">Glasses battery %1$d%%</string>
+    <string name="battery_suffix"> · Battery %1$d%%</string>
+    <string name="auto_reconnect_hint">Keep the switch on and the app reconnects automatically every 30 seconds (up to 5 minutes) after a drop, and retries immediately when Bluetooth turns on or the glasses reappear.</string>
+    <string name="retry_now">Retry now</string>
+
+    <!-- main screen -->
+    <string name="volume">Volume</string>
+    <string name="brightness">Brightness</string>
+    <string name="remote_title">Remote</string>
+    <string name="remote_desc">Control the glasses with a mouse and keyboard. Keep the official app closed.</string>
+    <string name="remote_open">Open remote</string>
+    <string name="shot_title">Glasses screenshot</string>
+    <string name="shot_fetch">Fetch</string>
+    <string name="shot_open">Open</string>
+    <string name="notif_title">Notification forwarding</string>
+    <string name="notif_forward">Forward phone notifications to the glasses</string>
+    <string name="notif_need">Notification access is required.</string>
+    <string name="notif_allow">Allow notification access</string>
+    <string name="notif_ok">Notification access granted · notifications received while disconnected are kept for up to 10 minutes and delivered later</string>
+    <string name="bt_need">Bluetooth permission is required.</string>
+    <string name="bt_allow">Allow permission</string>
+    <string name="target_label">Target glasses</string>
+    <string name="not_selected">Not selected</string>
+    <string name="change">Change</string>
+    <string name="tips_title">For stable use</string>
+    <string name="tips_body">• Exclude this app from battery optimization.\n• Force-stop the official INMO app. The glasses connect to only one app at a time.</string>
+    <string name="battery_opt">Exclude from battery optimization</string>
+    <string name="log_title">Event log</string>
+    <string name="none">(none)</string>
+    <string name="back">Back</string>
+    <string name="picker_title">Select glasses</string>
+    <string name="no_paired">No paired devices. Pair INMO Air in the phone\'s Bluetooth settings first.</string>
+
+    <!-- navigation bridge -->
+    <string name="navi_title">Navigation forwarding</string>
+    <string name="navi_desc">Reads Naver Map turn-by-turn notifications and shows the guidance on the glasses. Keep the official app closed.</string>
+    <string name="navi_sent">Sent</string>
+    <string name="navi_no_glass">Glasses not connected</string>
+    <string name="navi_info">%1$s: code %2$d, %3$dm (%4$s)</string>
+    <string name="navi_ended">Guidance ended</string>
+
+    <!-- remote screen -->
+    <string name="remote_status">Remote: %1$s · Glasses: %2$s</string>
+    <string name="glass_up">Connected</string>
+    <string name="glass_down">Not connected</string>
+    <string name="waiting_shot">Waiting for screenshot…</string>
+    <string name="gesture_help">Drag = move cursor · Tap = click · Long press = right click / Two fingers: touch and release = right click · touch and drag = drag · The red circle is the estimated cursor</string>
+    <string name="jump_click">Move to tapped spot, then click</string>
+    <string name="auto_refresh">Refresh screen every 10 seconds</string>
+    <string name="home_point">Home point</string>
+    <string name="refresh_screen">Refresh screen</string>
+    <string name="sensitivity">Sensitivity %1$s</string>
+    <string name="text_label">Text to send to the glasses (letters, digits, symbols)</string>
+    <string name="skip_note">Characters such as Korean cannot be sent and are skipped</string>
+    <string name="send">Send</string>
+    <string name="enter">Enter</string>
+
+    <!-- HID remote state -->
+    <string name="hid_off">Off</string>
+    <string name="hid_requesting">Requesting HID profile…</string>
+    <string name="hid_profile_lost">HID profile disconnected</string>
+    <string name="hid_registered_hint">Registered – connect from the glasses</string>
+    <string name="hid_unregistered">Unregistered</string>
+    <string name="hid_connected">Connected to the glasses</string>
+    <string name="hid_connecting">Connecting…</string>
+    <string name="hid_register_failed">Registration failed (is another app using HID?)</string>
+
+    <!-- screenshot state -->
+    <string name="shot_not_connected">Not connected to the glasses</string>
+    <string name="shot_requesting">Requesting screenshot…</string>
+    <string name="shot_no_response">No response – is the glasses screen off?</string>
+    <string name="shot_refreshed">Screen updated %1$s</string>
+    <string name="shot_save_failed">Save failed: %1$s</string>
+    <string name="shot_saved">Saved: %1$s (%2$dKB)</string>
+
+    <!-- service notification -->
+    <string name="notif_channel">Glasses connection status</string>
+    <string name="notif_disconnect">Disconnect</string>
+
+    <!-- settings -->
+    <string name="settings_title">Settings</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language_title">Language</string>
+</resources>

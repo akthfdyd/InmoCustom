@@ -1,0 +1,43 @@
+package kr.kro.evey.inmocustom
+
+import android.content.Context
+import android.content.SharedPreferences
+
+object Prefs {
+    private fun sp(ctx: Context): SharedPreferences =
+        (ctx.applicationContext ?: ctx).getSharedPreferences("inmocustom", Context.MODE_PRIVATE)
+
+    /** 사용자가 "연결 유지"를 켜 둔 상태인가 (켜져 있으면 끊겨도 자동 재연결) */
+    fun wanted(ctx: Context) = sp(ctx).getBoolean("wanted", false)
+    fun setWanted(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("wanted", v).apply()
+
+    fun address(ctx: Context): String? = sp(ctx).getString("address", null)
+    fun setAddress(ctx: Context, v: String?) = sp(ctx).edit().putString("address", v).apply()
+
+    fun naviBridge(ctx: Context) = sp(ctx).getBoolean("naviBridge", true)
+    fun setNaviBridge(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("naviBridge", v).apply()
+
+    /** 테마: "system" | "light" | "dark" */
+    fun theme(ctx: Context) = sp(ctx).getString("theme", "system") ?: "system"
+    fun setTheme(ctx: Context, v: String) = sp(ctx).edit().putString("theme", v).apply()
+
+    /** 표시 언어. 처음 실행이면 시스템 언어(지원 목록에 없으면 영어)로 정해 저장한다. */
+    fun lang(ctx: Context): String {
+        val p = sp(ctx)
+        val saved = p.getString("lang", null)
+        if (saved != null && Lang.supported.any { it.first == saved }) return saved
+        return Lang.systemDefault().also { p.edit().putString("lang", it).apply() }
+    }
+    fun setLang(ctx: Context, v: String) = sp(ctx).edit().putString("lang", v).apply()
+
+    fun forwardNotifications(ctx: Context) = sp(ctx).getBoolean("forward", true)
+    fun setForwardNotifications(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("forward", v).apply()
+
+    /** 알림 전달에서 제외할 패키지 */
+    fun blocked(ctx: Context): Set<String> =
+        sp(ctx).getStringSet("blocked", DEFAULT_BLOCKED) ?: DEFAULT_BLOCKED
+
+    fun setBlocked(ctx: Context, v: Set<String>) = sp(ctx).edit().putStringSet("blocked", v).apply()
+
+    private val DEFAULT_BLOCKED = setOf("android", "com.android.systemui", "com.inmo.inmolife")
+}

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_off">切断済み</string>
+    <string name="status_connecting">接続中…</string>
+    <string name="status_connected">接続済み</string>
+    <string name="status_waiting">再接続待ち</string>
+    <string name="status_gave_up">再接続を中止</string>
+    <string name="detail_attempt">%1$d回目の接続を試行中</string>
+    <string name="detail_dropped">接続が切れました – 再接続中</string>
+    <string name="detail_gave_up">5分間再接続に失敗 – Bluetoothイベントか手動接続を待機中</string>
+    <string name="detail_failed_wait">%1$d回失敗 – 再試行待ち</string>
+    <string name="retry_in"> · %1$d秒後に再試行</string>
+    <string name="glass_battery">グラスのバッテリー %1$d%%</string>
+    <string name="battery_suffix"> · バッテリー %1$d%%</string>
+    <string name="auto_reconnect_hint">スイッチをオンにしておくと、切断されても30秒ごと（最大5分）に自動で再接続し、Bluetoothがオンになったりグラスが再び見つかったりすると直ちに試行します。</string>
+    <string name="retry_now">今すぐ再試行</string>
+
+    <string name="volume">音量</string>
+    <string name="brightness">明るさ</string>
+    <string name="remote_title">リモコン</string>
+    <string name="remote_desc">マウスとキーボードでグラスを操作します。公式アプリは閉じておいてください。</string>
+    <string name="remote_open">リモコンを開く</string>
+    <string name="shot_title">グラスのスクリーンショット</string>
+    <string name="shot_fetch">取得</string>
+    <string name="shot_open">開く</string>
+    <string name="notif_title">通知の転送</string>
+    <string name="notif_forward">スマホの通知をグラスへ転送</string>
+    <string name="notif_need">通知へのアクセス権限が必要です。</string>
+    <string name="notif_allow">通知アクセスを許可</string>
+    <string name="notif_ok">通知アクセス許可済み · 切断中に届いた通知は最大10分間保管して後で転送します</string>
+    <string name="bt_need">Bluetoothの権限が必要です。</string>
+    <string name="bt_allow">権限を許可</string>
+    <string name="target_label">接続先</string>
+    <string name="not_selected">未選択</string>
+    <string name="change">変更</string>
+    <string name="tips_title">安定して使うには</string>
+    <string name="tips_body">• バッテリー最適化の対象からこのアプリを除外してください。\n• INMO公式アプリは強制終了しておいてください。グラスは一度に1つのアプリとしか接続できません。</string>
+    <string name="battery_opt">バッテリー最適化から除外</string>
+    <string name="log_title">イベントログ</string>
+    <string name="none">(なし)</string>
+    <string name="back">戻る</string>
+    <string name="picker_title">接続先を選択</string>
+    <string name="no_paired">ペアリング済みの機器がありません。先にスマホのBluetooth設定でINMO Airをペアリングしてください。</string>
+
+    <string name="navi_title">ナビゲーションの転送</string>
+    <string name="navi_desc">NAVERマップの道案内通知を読み取り、グラスに案内を表示します。公式アプリは閉じておいてください。</string>
+    <string name="navi_sent">送信</string>
+    <string name="navi_no_glass">グラス未接続</string>
+    <string name="navi_info">%1$s: コード %2$d, %3$dm (%4$s)</string>
+    <string name="navi_ended">案内終了</string>
+
+    <string name="remote_status">リモコン: %1$s · グラス: %2$s</string>
+    <string name="glass_up">接続済み</string>
+    <string name="glass_down">未接続</string>
+    <string name="waiting_shot">スクリーンショットを待っています…</string>
+    <string name="gesture_help">ドラッグ=カーソル移動 · タップ=クリック · 長押し=右クリック / 2本指: 触れて離す=右クリック · 触れてドラッグ=ドラッグ · 赤い円は推定カーソル</string>
+    <string name="jump_click">タップした場所へ移動してクリック</string>
+    <string name="auto_refresh">10秒ごとに画面を更新</string>
+    <string name="home_point">基準点</string>
+    <string name="refresh_screen">画面を更新</string>
+    <string name="sensitivity">感度 %1$s</string>
+    <string name="text_label">グラスへ送るテキスト（英数字・記号）</string>
+    <string name="skip_note">韓国語などの文字は送信できないためスキップされます</string>
+    <string name="send">送信</string>
+    <string name="enter">Enter</string>
+
+    <string name="hid_off">オフ</string>
+    <string name="hid_requesting">HIDプロファイルを要求中…</string>
+    <string name="hid_profile_lost">HIDプロファイルが切断されました</string>
+    <string name="hid_registered_hint">登録済み – グラスから接続してください</string>
+    <string name="hid_unregistered">登録解除</string>
+    <string name="hid_connected">グラスに接続済み</string>
+    <string name="hid_connecting">接続中…</string>
+    <string name="hid_register_failed">登録に失敗しました（他のアプリがHIDを使用中？）</string>
+
+    <string name="shot_not_connected">グラスに接続されていません</string>
+    <string name="shot_requesting">スクリーンショットを要求中…</string>
+    <string name="shot_no_response">応答なし – グラスの画面が消えていませんか？</string>
+    <string name="shot_refreshed">画面更新 %1$s</string>
+    <string name="shot_save_failed">保存に失敗: %1$s</string>
+    <string name="shot_saved">保存しました: %1$s (%2$dKB)</string>
+
+    <string name="notif_channel">グラスの接続状態</string>
+    <string name="notif_disconnect">切断</string>
+
+    <string name="settings_title">設定</string>
+    <string name="theme_title">テーマ</string>
+    <string name="theme_system">システム</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="language_title">言語</string>
+</resources>

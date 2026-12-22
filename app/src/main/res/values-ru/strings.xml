@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_off">Отключено</string>
+    <string name="status_connecting">Подключение…</string>
+    <string name="status_connected">Подключено</string>
+    <string name="status_waiting">Ожидание переподключения</string>
+    <string name="status_gave_up">Переподключение остановлено</string>
+    <string name="detail_attempt">Попытка подключения №%1$d</string>
+    <string name="detail_dropped">Соединение потеряно – переподключение</string>
+    <string name="detail_gave_up">Не удалось переподключиться за 5 минут – ожидание события Bluetooth или ручного подключения</string>
+    <string name="detail_failed_wait">Неудачных попыток: %1$d – ожидание повтора</string>
+    <string name="retry_in"> · повтор через %1$d с</string>
+    <string name="glass_battery">Заряд очков %1$d%%</string>
+    <string name="battery_suffix"> · Заряд %1$d%%</string>
+    <string name="auto_reconnect_hint">Пока переключатель включён, приложение автоматически переподключается каждые 30 секунд (до 5 минут) после разрыва и сразу пробует снова, когда включается Bluetooth или очки появляются снова.</string>
+    <string name="retry_now">Повторить сейчас</string>
+
+    <string name="volume">Громкость</string>
+    <string name="brightness">Яркость</string>
+    <string name="remote_title">Пульт</string>
+    <string name="remote_desc">Управление очками мышью и клавиатурой. Закройте официальное приложение.</string>
+    <string name="remote_open">Открыть пульт</string>
+    <string name="shot_title">Снимок экрана очков</string>
+    <string name="shot_fetch">Получить</string>
+    <string name="shot_open">Открыть</string>
+    <string name="notif_title">Пересылка уведомлений</string>
+    <string name="notif_forward">Пересылать уведомления телефона на очки</string>
+    <string name="notif_need">Нужен доступ к уведомлениям.</string>
+    <string name="notif_allow">Разрешить доступ к уведомлениям</string>
+    <string name="notif_ok">Доступ к уведомлениям разрешён · уведомления, пришедшие при отключении, хранятся до 10 минут и пересылаются позже</string>
+    <string name="bt_need">Нужно разрешение Bluetooth.</string>
+    <string name="bt_allow">Разрешить</string>
+    <string name="target_label">Устройство</string>
+    <string name="not_selected">Не выбрано</string>
+    <string name="change">Изменить</string>
+    <string name="tips_title">Для стабильной работы</string>
+    <string name="tips_body">• Исключите это приложение из оптимизации батареи.\n• Принудительно остановите официальное приложение INMO. Очки подключаются только к одному приложению за раз.</string>
+    <string name="battery_opt">Исключить из оптимизации батареи</string>
+    <string name="log_title">Журнал событий</string>
+    <string name="none">(пусто)</string>
+    <string name="back">Назад</string>
+    <string name="picker_title">Выбор очков</string>
+    <string name="no_paired">Нет сопряжённых устройств. Сначала выполните сопряжение INMO Air в настройках Bluetooth телефона.</string>
+
+    <string name="navi_title">Пересылка навигации</string>
+    <string name="navi_desc">Считывает уведомления навигации Naver Map и показывает подсказки на очках. Закройте официальное приложение.</string>
+    <string name="navi_sent">Отправлено</string>
+    <string name="navi_no_glass">Очки не подключены</string>
+    <string name="navi_info">%1$s: код %2$d, %3$dм (%4$s)</string>
+    <string name="navi_ended">Навигация завершена</string>
+
+    <string name="remote_status">Пульт: %1$s · Очки: %2$s</string>
+    <string name="glass_up">Подключено</string>
+    <string name="glass_down">Не подключено</string>
+    <string name="waiting_shot">Ожидание снимка экрана…</string>
+    <string name="gesture_help">Перетаскивание = перемещение курсора · Касание = клик · Долгое нажатие = правый клик / Два пальца: коснуться и отпустить = правый клик · коснуться и вести = перетаскивание · Красный круг — предполагаемый курсор</string>
+    <string name="jump_click">Переместить в точку касания и кликнуть</string>
+    <string name="auto_refresh">Обновлять экран каждые 10 секунд</string>
+    <string name="home_point">Точка отсчёта</string>
+    <string name="refresh_screen">Обновить экран</string>
+    <string name="sensitivity">Чувствительность %1$s</string>
+    <string name="text_label">Текст для отправки на очки (буквы, цифры, символы)</string>
+    <string name="skip_note">Символы, например корейские, отправить нельзя – они будут пропущены</string>
+    <string name="send">Отправить</string>
+    <string name="enter">Enter</string>
+
+    <string name="hid_off">Выкл.</string>
+    <string name="hid_requesting">Запрос профиля HID…</string>
+    <string name="hid_profile_lost">Профиль HID отключён</string>
+    <string name="hid_registered_hint">Зарегистрировано – подключитесь со стороны очков</string>
+    <string name="hid_unregistered">Регистрация отменена</string>
+    <string name="hid_connected">Подключено к очкам</string>
+    <string name="hid_connecting">Подключение…</string>
+    <string name="hid_register_failed">Не удалось зарегистрировать (HID использует другое приложение?)</string>
+
+    <string name="shot_not_connected">Нет подключения к очкам</string>
+    <string name="shot_requesting">Запрос снимка экрана…</string>
+    <string name="shot_no_response">Нет ответа – экран очков выключен?</string>
+    <string name="shot_refreshed">Экран обновлён %1$s</string>
+    <string name="shot_save_failed">Не удалось сохранить: %1$s</string>
+    <string name="shot_saved">Сохранено: %1$s (%2$dКБ)</string>
+
+    <string name="notif_channel">Состояние подключения очков</string>
+    <string name="notif_disconnect">Отключить</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="theme_title">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="language_title">Язык</string>
+</resources>

@@ -22,6 +22,7 @@ It exists because the official app often loses its connection to the glasses and
   - **Calendar** – today's and tomorrow's events (calendars that are visible in your calendar app; declined events are skipped) are shown in the overlay's expanded panel.
   - **Notifications** – choose how forwarded notifications appear: the glasses' default notification, or a translucent banner drawn by the overlay app (up to 4 lines of body, wakes the screen). The expanded panel also lists the 4 latest notifications.
   - **Navigation** – choose between the glasses' navigation card and a small HUD on the right side of the screen (turn arrow, distance, guidance text) that hides itself when the signal stops, so the glasses stay usable while navigating. If the overlay app can't be reached, the default path is used for that message.
+  - **Open links on the glasses** – share a link (e.g. from the YouTube app's share button) to "Open on glasses"; the overlay app opens it on the glasses using whichever app Android picks there (you get the usual app chooser for links that have no default).
 - Light / dark / system theme, and UI in Korean, English, Chinese, Japanese and Russian.
 
 Not supported yet: Google Maps navigation (its notification format has not been captured), other map apps.
@@ -64,6 +65,7 @@ The overlay app listens on its own RFCOMM service UUID. The frame format is the 
 |---|---|---|
 | `calendar` | `events: [{t, b, e, a}]` (title, begin ms, end ms, all-day) | replaces the list on the glasses |
 | `notify` | `app`, `title`, `text` | one banner; the glasses also keep a short history |
+| `open` | `url` | an `http(s)` link to open on the glasses |
 | `navi` | `code`, `dist`, `next`, `title` / `end` | `code` is the official turn-type code; sent while guidance continues, the HUD hides itself after ~8 s of silence |
 
 ## Development

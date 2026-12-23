@@ -97,4 +97,8 @@
     <string name="notif_mode_overlay">오버레이 앱 (반투명 배너)</string>
     <string name="navi_mode_glass">글래스 기본 내비 카드</string>
     <string name="navi_mode_overlay">오버레이 앱 (오른쪽 작은 HUD)</string>
+    <string name="share_label">글래스에서 열기</string>
+    <string name="share_sent">글래스로 링크를 보냈습니다</string>
+    <string name="share_failed">글래스 오버레이 앱에 연결하지 못했습니다</string>
+    <string name="share_no_link">링크를 찾지 못했습니다</string>
 </resources>

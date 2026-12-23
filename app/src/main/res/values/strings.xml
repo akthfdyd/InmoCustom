@@ -107,4 +107,8 @@
     <string name="notif_mode_overlay">Overlay app (translucent banner)</string>
     <string name="navi_mode_glass">Glasses navigation card</string>
     <string name="navi_mode_overlay">Overlay app (small HUD on the right)</string>
+    <string name="share_label">Open on glasses</string>
+    <string name="share_sent">Link sent to the glasses</string>
+    <string name="share_failed">Couldn\'t reach the glasses overlay app</string>
+    <string name="share_no_link">No link found</string>
 </resources>

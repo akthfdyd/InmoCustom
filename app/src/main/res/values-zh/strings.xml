@@ -97,4 +97,8 @@
     <string name="notif_mode_overlay">悬浮窗应用（半透明横幅）</string>
     <string name="navi_mode_glass">眼镜默认导航卡片</string>
     <string name="navi_mode_overlay">悬浮窗应用（右侧小型HUD）</string>
+    <string name="share_label">在眼镜上打开</string>
+    <string name="share_sent">已将链接发送到眼镜</string>
+    <string name="share_failed">无法连接眼镜的叠加应用</string>
+    <string name="share_no_link">未找到链接</string>
 </resources>

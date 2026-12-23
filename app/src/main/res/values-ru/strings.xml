@@ -97,4 +97,8 @@
     <string name="notif_mode_overlay">Оверлей-приложение (полупрозрачный баннер)</string>
     <string name="navi_mode_glass">Карточка навигации очков</string>
     <string name="navi_mode_overlay">Оверлей-приложение (малый HUD справа)</string>
+    <string name="share_label">Открыть на очках</string>
+    <string name="share_sent">Ссылка отправлена на очки</string>
+    <string name="share_failed">Не удалось связаться с приложением на очках</string>
+    <string name="share_no_link">Ссылка не найдена</string>
 </resources>

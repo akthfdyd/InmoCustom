@@ -97,4 +97,8 @@
     <string name="notif_mode_overlay">オーバーレイアプリ（半透明バナー）</string>
     <string name="navi_mode_glass">グラス標準のナビカード</string>
     <string name="navi_mode_overlay">オーバーレイアプリ（右側の小さなHUD）</string>
+    <string name="share_label">グラスで開く</string>
+    <string name="share_sent">リンクをグラスに送りました</string>
+    <string name="share_failed">グラスのオーバーレイアプリに接続できません</string>
+    <string name="share_no_link">リンクが見つかりません</string>
 </resources>

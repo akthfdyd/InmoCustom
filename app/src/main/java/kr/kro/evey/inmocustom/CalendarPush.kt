@@ -101,9 +101,10 @@ object CalendarPush {
         }.timeInMillis
         val now = System.currentTimeMillis()
         val out = mutableListOf<Ev>()
+        val workLoc = workingLocationIds(ctx)
         ctx.contentResolver.query(
             uri,
-            arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY),
+            arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END, CalendarContract.Instances.ALL_DAY, CalendarContract.Instances.EVENT_ID),
             // 캘린더 앱에서 "표시"로 되어 있는 캘린더의 일정만, 거절한 일정은 제외
             "${CalendarContract.Instances.VISIBLE} = 1 AND ${CalendarContract.Instances.SELF_ATTENDEE_STATUS} != ${CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED}",
             null, "${CalendarContract.Instances.BEGIN} ASC"
@@ -111,6 +112,7 @@ object CalendarPush {
             while (c.moveToNext()) {
                 val title = c.getString(0) ?: continue
                 val b = c.getLong(1); val e = c.getLong(2); val a = c.getInt(3) != 0
+                if (c.getLong(4) in workLoc) continue
                 if (!a && e < now) continue
                 if (a && e <= todayUtc) continue
                 out += Ev(title, b, e, a)
@@ -118,5 +120,18 @@ object CalendarPush {
         }
         // 같은 일정이 여러 캘린더에 있으면 한 번만 보낸다
         return out.distinctBy { Triple(it.title, it.begin, it.allDay) }
+    }
+
+    /** 구글 캘린더의 "근무 위치"(사무실/재택 등) 일정 id. 캘린더 앱의 일정 목록에는 안 보이는 일정이라 글래스에도 보내지 않는다. */
+    private fun workingLocationIds(ctx: Context): Set<Long> {
+        val ids = HashSet<Long>()
+        runCatching {
+            ctx.contentResolver.query(
+                android.net.Uri.parse("content://com.android.calendar/extendedproperties"),
+                arrayOf("event_id"), "name = ? AND value = ?",
+                arrayOf("shared:calendarProviderEventType", "WORKING_LOCATION"), null
+            )?.use { c -> while (c.moveToNext()) ids += c.getLong(0) }
+        }.onFailure { Log.w("CalendarPush", "working-location lookup failed: $it") }
+        return ids
     }
 }

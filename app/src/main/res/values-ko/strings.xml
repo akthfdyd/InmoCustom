@@ -89,7 +89,7 @@
     <string name="theme_light">라이트</string>
     <string name="theme_dark">다크</string>
     <string name="language_title">언어</string>
-    <string name="cal_title">캘린더를 글래스로 전달</string>
+    <string name="cal_title">캘린더 전달</string>
     <string name="cal_desc">이 폰 캘린더의 오늘·내일 일정을 글래스 오버레이 앱(smart_glasses_overlay)으로 보냅니다.</string>
     <string name="cal_denied">캘린더 권한이 거부되었습니다.</string>
     <string name="notif_mode_title">글래스에 표시하는 방식</string>

@@ -89,7 +89,7 @@
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
     <string name="language_title">语言</string>
-    <string name="cal_title">将日历发送到眼镜</string>
+    <string name="cal_title">日历发送</string>
     <string name="cal_desc">把这部手机日历中今天和明天的日程发送到眼镜的悬浮窗应用（smart_glasses_overlay）。</string>
     <string name="cal_denied">日历权限被拒绝。</string>
     <string name="notif_mode_title">在眼镜上的显示方式</string>

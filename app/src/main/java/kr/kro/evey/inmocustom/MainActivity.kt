@@ -245,6 +245,24 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
             }
         }
 
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.notif_title), style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.notif_forward), Modifier.weight(1f))
+                    Switch(checked = forward, onCheckedChange = { forward = it; Prefs.setForwardNotifications(ctx, it) })
+                }
+                var mode by remember { mutableStateOf(Prefs.notifyMode(ctx)) }
+                Text(stringResource(R.string.notif_mode_title), style = MaterialTheme.typography.labelLarge)
+                OptionRow(selected = mode == "glass", label = stringResource(R.string.notif_mode_glass)) { mode = "glass"; Prefs.setNotifyMode(ctx, "glass") }
+                OptionRow(selected = mode == "overlay", label = stringResource(R.string.notif_mode_overlay)) { mode = "overlay"; Prefs.setNotifyMode(ctx, "overlay") }
+                if (!listener) {
+                    Text(stringResource(R.string.notif_need), style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text(stringResource(R.string.notif_allow)) }
+                } else Text(stringResource(R.string.notif_ok), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
         NaviTestCard()
         CalendarCard()
 
@@ -261,24 +279,6 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
                         }) { Text(stringResource(R.string.shot_open)) }
                     }
                 }
-            }
-        }
-
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.notif_title), style = MaterialTheme.typography.titleMedium)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.notif_forward), Modifier.weight(1f))
-                    Switch(checked = forward, onCheckedChange = { forward = it; Prefs.setForwardNotifications(ctx, it) })
-                }
-                var mode by remember { mutableStateOf(Prefs.notifyMode(ctx)) }
-                Text(stringResource(R.string.notif_mode_title), style = MaterialTheme.typography.labelLarge)
-                OptionRow(selected = mode == "glass", label = stringResource(R.string.notif_mode_glass)) { mode = "glass"; Prefs.setNotifyMode(ctx, "glass") }
-                OptionRow(selected = mode == "overlay", label = stringResource(R.string.notif_mode_overlay)) { mode = "overlay"; Prefs.setNotifyMode(ctx, "overlay") }
-                if (!listener) {
-                    Text(stringResource(R.string.notif_need), style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text(stringResource(R.string.notif_allow)) }
-                } else Text(stringResource(R.string.notif_ok), style = MaterialTheme.typography.bodySmall)
             }
         }
 
@@ -308,7 +308,16 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
+        var batteryOk by remember { mutableStateOf(isIgnoringBattery(ctx)) }
+        val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+            val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+                if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) batteryOk = isIgnoringBattery(ctx)
+            }
+            lifecycleOwner.lifecycle.addObserver(obs)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+        }
+        if (!batteryOk) Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.tips_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.tips_body), style = MaterialTheme.typography.bodySmall)
@@ -474,6 +483,9 @@ private fun bondedDevices(ctx: Context, ok: Boolean): List<Pair<String, String>>
     return runCatching { a.bondedDevices.map { it.address to (it.name ?: it.address) }.sortedBy { it.second } }
         .getOrDefault(emptyList())
 }
+
+private fun isIgnoringBattery(ctx: Context) =
+    (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
 
 @SuppressLint("BatteryLife")
 private fun requestIgnoreBattery(ctx: Context) {

@@ -99,7 +99,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="language_title">Language</string>
-    <string name="cal_title">Send calendar to glasses</string>
+    <string name="cal_title">Send calendar</string>
     <string name="cal_desc">Sends today\'s and tomorrow\'s events from this phone\'s calendar to the glasses overlay app (smart_glasses_overlay).</string>
     <string name="cal_denied">Calendar permission was denied.</string>
     <string name="notif_mode_title">How to show on glasses</string>

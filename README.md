@@ -18,6 +18,10 @@ It exists because the official app often loses its connection to the glasses and
 - **Remote** – the phone acts as a Bluetooth HID mouse and keyboard for the glasses (drag = move, tap = click, long press / two-finger tap = right click, two-finger drag = drag), with the glasses' screen shown as a background.
 - **Screenshot** of the glasses' screen.
 - **Navigation forwarding** – reads [Naver Map](https://map.naver.com/) turn-by-turn notifications and shows them on the glasses' navigation card (walking by default; other modes untested).
+- **Overlay-app link (optional)** – with the companion [`smart_glasses_overlay`](https://github.com/akthfdyd/smart_glasses_overlay) app installed on the glasses, InmoCustom can talk to it over its own Bluetooth channel (separate from the official connection):
+  - **Calendar** – today's and tomorrow's events (calendars that are visible in your calendar app; declined events are skipped) are shown in the overlay's expanded panel.
+  - **Notifications** – choose how forwarded notifications appear: the glasses' default notification, or a translucent banner drawn by the overlay app (up to 4 lines of body, wakes the screen). The expanded panel also lists the 4 latest notifications.
+  - **Navigation** – choose between the glasses' navigation card and a small HUD on the right side of the screen (turn arrow, distance, guidance text) that hides itself when the signal stops, so the glasses stay usable while navigating. If the overlay app can't be reached, the default path is used for that message.
 - Light / dark / system theme, and UI in Korean, English, Chinese, Japanese and Russian.
 
 Not supported yet: Google Maps navigation (its notification format has not been captured), other map apps.
@@ -43,17 +47,29 @@ JDK 17 and the Android SDK are required.
 |---|---|
 | Bluetooth (connect) | talk to the glasses |
 | Notification access | forward notifications / read Naver Map guidance |
+| Calendar (read, optional) | send today's/tomorrow's events to the overlay app on the glasses |
 | Post notifications, foreground service | keep the connection alive and show its status |
 | Run at boot, ignore battery optimization | restore the connection after reboot, avoid being killed |
 
 The app declares **no INTERNET permission**: nothing leaves your phone except what is sent over Bluetooth to your glasses.
-Notification text you forward is shown on the glasses and is not stored.
+Notification text you forward is shown on the glasses and is not stored. If you enable calendar sync, event titles and times are sent over Bluetooth to the overlay app on your glasses (which keeps the last list on the glasses so it can be shown while the phone is away).
 
 The in-app event log is shown on screen only. If it lists an "unknown guidance phrase" from Naver Map it may contain place names, so check before pasting it into a public issue.
+
+## Overlay link (protocol)
+
+The overlay app listens on its own RFCOMM service UUID. The frame format is the same as the official channel (`00 00 00 00` + uint16 BE length + UTF-8 JSON). Messages are plain JSON with a `type`:
+
+| `type` | Fields | Notes |
+|---|---|---|
+| `calendar` | `events: [{t, b, e, a}]` (title, begin ms, end ms, all-day) | replaces the list on the glasses |
+| `notify` | `app`, `title`, `text` | one banner; the glasses also keep a short history |
+| `navi` | `code`, `dist`, `next`, `title` / `end` | `code` is the official turn-type code; sent while guidance continues, the HUD hides itself after ~8 s of silence |
 
 ## Development
 
 - The navigation-code capture tool (`NaviCapture`, triggered with `adb shell am start ... --ei navicap_from N --ei navicap_to M`) only works in debuggable builds.
+- Link experiments: `adb shell am start -n kr.kro.evey.inmocustom/.MainActivity --es linktest TEXT | --es linknotify TEXT | --es linknavi "CODE,DIST,NEXT"` (use `-1` as the code to end the HUD). Debuggable builds only.
 - Package name is `kr.kro.evey.inmocustom`.
 
 ## License

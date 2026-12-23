@@ -105,4 +105,6 @@
     <string name="notif_mode_title">How to show on glasses</string>
     <string name="notif_mode_glass">Glasses default</string>
     <string name="notif_mode_overlay">Overlay app (translucent banner)</string>
+    <string name="navi_mode_glass">Glasses navigation card</string>
+    <string name="navi_mode_overlay">Overlay app (small HUD on the right)</string>
 </resources>

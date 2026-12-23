@@ -37,6 +37,10 @@ fun NaviTestCard() {
                 stringResource(R.string.navi_desc),
                 style = MaterialTheme.typography.bodySmall
             )
+            var mode by remember { mutableStateOf(Prefs.naviMode(ctx)) }
+            Text(stringResource(R.string.notif_mode_title), style = MaterialTheme.typography.labelLarge)
+            OptionRow(selected = mode == "glass", label = stringResource(R.string.navi_mode_glass)) { mode = "glass"; Prefs.setNaviMode(ctx, "glass") }
+            OptionRow(selected = mode == "overlay", label = stringResource(R.string.navi_mode_overlay)) { mode = "overlay"; Prefs.setNaviMode(ctx, "overlay") }
             if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.bodySmall)
         }
     }

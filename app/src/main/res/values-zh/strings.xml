@@ -95,4 +95,6 @@
     <string name="notif_mode_title">在眼镜上的显示方式</string>
     <string name="notif_mode_glass">眼镜默认通知</string>
     <string name="notif_mode_overlay">悬浮窗应用（半透明横幅）</string>
+    <string name="navi_mode_glass">眼镜默认导航卡片</string>
+    <string name="navi_mode_overlay">悬浮窗应用（右侧小型HUD）</string>
 </resources>

@@ -19,4 +19,15 @@ object LinkTest {
                 .put("title", "배너 시험").put("text", text).toString())
         }
     }
+
+    /** "코드,거리m,다음장소" 형식(예: 3,144,시험장소)으로 길안내 HUD 를 시험한다. 코드 -1 이면 종료. */
+    fun navi(ctx: Context, spec: String) {
+        CoroutineScope(Dispatchers.IO).launch {
+            val p = spec.split(",", limit = 3)
+            val json = if (p[0] == "-1") """{"type":"navi","end":true}""" else
+                org.json.JSONObject().put("type", "navi").put("code", p[0].toInt()).put("dist", p.getOrNull(1)?.toInt() ?: 0)
+                    .put("next", p.getOrNull(2) ?: "").put("title", "test").toString()
+            OverlayLink.sendKeep(ctx.applicationContext, json)
+        }
+    }
 }

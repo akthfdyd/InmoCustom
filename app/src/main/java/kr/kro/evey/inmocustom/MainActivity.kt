@@ -75,6 +75,7 @@ class MainActivity : ComponentActivity() {
         if (a >= 0) NaviCapture.start(a, i!!.getIntExtra("navicap_to", a))
         i?.getStringExtra("linktest")?.let { LinkTest.run(this, it) }
         i?.getStringExtra("linknotify")?.let { LinkTest.notify(this, it) }
+        i?.getStringExtra("linknavi")?.let { LinkTest.navi(this, it) }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge() // 언어 변경 등으로 재생성돼도 시스템바를 매번 투명하게 맞춘다
@@ -459,7 +460,7 @@ private fun SettingsScreen(
 }
 
 @Composable
-private fun OptionRow(selected: Boolean, label: String, onClick: () -> Unit) {
+internal fun OptionRow(selected: Boolean, label: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
         RadioButton(selected = selected, onClick = onClick)
         Text(label, Modifier.padding(start = 4.dp))

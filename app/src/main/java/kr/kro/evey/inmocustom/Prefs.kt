@@ -38,6 +38,10 @@ object Prefs {
     fun notifyMode(ctx: Context) = sp(ctx).getString("notifyMode", "glass") ?: "glass"
     fun setNotifyMode(ctx: Context, v: String) = sp(ctx).edit().putString("notifyMode", v).apply()
 
+    /** 길안내를 글래스에 띄우는 방식: "glass"(글래스 기본 내비 카드) | "overlay"(오버레이 앱의 작은 HUD) */
+    fun naviMode(ctx: Context) = sp(ctx).getString("naviMode", "glass") ?: "glass"
+    fun setNaviMode(ctx: Context, v: String) = sp(ctx).edit().putString("naviMode", v).apply()
+
     fun forwardNotifications(ctx: Context) = sp(ctx).getBoolean("forward", true)
     fun setForwardNotifications(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("forward", v).apply()
 

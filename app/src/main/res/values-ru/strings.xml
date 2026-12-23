@@ -95,4 +95,6 @@
     <string name="notif_mode_title">Способ показа на очках</string>
     <string name="notif_mode_glass">Стандартные уведомления очков</string>
     <string name="notif_mode_overlay">Оверлей-приложение (полупрозрачный баннер)</string>
+    <string name="navi_mode_glass">Карточка навигации очков</string>
+    <string name="navi_mode_overlay">Оверлей-приложение (малый HUD справа)</string>
 </resources>

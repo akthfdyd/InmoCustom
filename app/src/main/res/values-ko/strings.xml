@@ -95,4 +95,6 @@
     <string name="notif_mode_title">글래스에 표시하는 방식</string>
     <string name="notif_mode_glass">글래스 기본 알림</string>
     <string name="notif_mode_overlay">오버레이 앱 (반투명 배너)</string>
+    <string name="navi_mode_glass">글래스 기본 내비 카드</string>
+    <string name="navi_mode_overlay">오버레이 앱 (오른쪽 작은 HUD)</string>
 </resources>

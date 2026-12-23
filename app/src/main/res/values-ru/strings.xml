@@ -89,4 +89,10 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="language_title">Язык</string>
+    <string name="cal_title">Отправка календаря на очки</string>
+    <string name="cal_desc">Отправляет события на сегодня и завтра из календаря телефона в оверлей-приложение на очках (smart_glasses_overlay).</string>
+    <string name="cal_denied">Доступ к календарю отклонён.</string>
+    <string name="notif_mode_title">Способ показа на очках</string>
+    <string name="notif_mode_glass">Стандартные уведомления очков</string>
+    <string name="notif_mode_overlay">Оверлей-приложение (полупрозрачный баннер)</string>
 </resources>

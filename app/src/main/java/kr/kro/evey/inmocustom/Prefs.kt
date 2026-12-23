@@ -30,6 +30,14 @@ object Prefs {
     }
     fun setLang(ctx: Context, v: String) = sp(ctx).edit().putString("lang", v).apply()
 
+    /** 폰 캘린더를 글래스 오버레이 앱으로 보낼지 */
+    fun calendarPush(ctx: Context) = sp(ctx).getBoolean("calendarPush", false)
+    fun setCalendarPush(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("calendarPush", v).apply()
+
+    /** 알림을 글래스에 띄우는 방식: "glass"(글래스 기본 알림) | "overlay"(오버레이 앱의 반투명 배너) */
+    fun notifyMode(ctx: Context) = sp(ctx).getString("notifyMode", "glass") ?: "glass"
+    fun setNotifyMode(ctx: Context, v: String) = sp(ctx).edit().putString("notifyMode", v).apply()
+
     fun forwardNotifications(ctx: Context) = sp(ctx).getBoolean("forward", true)
     fun setForwardNotifications(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("forward", v).apply()
 

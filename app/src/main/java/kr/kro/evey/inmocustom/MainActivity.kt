@@ -73,6 +73,8 @@ class MainActivity : ComponentActivity() {
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return
         val a = i?.getIntExtra("navicap_from", -1) ?: -1
         if (a >= 0) NaviCapture.start(a, i!!.getIntExtra("navicap_to", a))
+        i?.getStringExtra("linktest")?.let { LinkTest.run(this, it) }
+        i?.getStringExtra("linknotify")?.let { LinkTest.notify(this, it) }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge() // 언어 변경 등으로 재생성돼도 시스템바를 매번 투명하게 맞춘다
@@ -243,6 +245,7 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
         }
 
         NaviTestCard()
+        CalendarCard()
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -267,6 +270,10 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
                     Text(stringResource(R.string.notif_forward), Modifier.weight(1f))
                     Switch(checked = forward, onCheckedChange = { forward = it; Prefs.setForwardNotifications(ctx, it) })
                 }
+                var mode by remember { mutableStateOf(Prefs.notifyMode(ctx)) }
+                Text(stringResource(R.string.notif_mode_title), style = MaterialTheme.typography.labelLarge)
+                OptionRow(selected = mode == "glass", label = stringResource(R.string.notif_mode_glass)) { mode = "glass"; Prefs.setNotifyMode(ctx, "glass") }
+                OptionRow(selected = mode == "overlay", label = stringResource(R.string.notif_mode_overlay)) { mode = "overlay"; Prefs.setNotifyMode(ctx, "overlay") }
                 if (!listener) {
                     Text(stringResource(R.string.notif_need), style = MaterialTheme.typography.bodySmall)
                     Button(onClick = { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text(stringResource(R.string.notif_allow)) }

@@ -59,6 +59,7 @@ class GlassService : Service() {
         }
         ContextCompat.registerReceiver(this, receiver, f, ContextCompat.RECEIVER_EXPORTED)
 
+        CalendarPush.start(this)
         scope.launch {
             GlassController.state.collectLatest { st ->
                 getSystemService(NotificationManager::class.java).notify(NOTI_ID, buildNotification(st))
@@ -80,6 +81,7 @@ class GlassService : Service() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(receiver) }
+        CalendarPush.stop(this)
         scope.cancel()
         super.onDestroy()
     }

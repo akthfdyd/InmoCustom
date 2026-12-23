@@ -89,4 +89,10 @@
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
     <string name="language_title">言語</string>
+    <string name="cal_title">カレンダーをグラスへ転送</string>
+    <string name="cal_desc">このスマホのカレンダーの今日・明日の予定を、グラスのオーバーレイアプリ(smart_glasses_overlay)へ送ります。</string>
+    <string name="cal_denied">カレンダーの権限が拒否されました。</string>
+    <string name="notif_mode_title">グラスでの表示方法</string>
+    <string name="notif_mode_glass">グラス標準の通知</string>
+    <string name="notif_mode_overlay">オーバーレイアプリ（半透明バナー）</string>
 </resources>

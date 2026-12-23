@@ -3,10 +3,16 @@ package kr.kro.evey.inmocustom
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 /** 폰 알림을 글래스로 전달한다. 연결이 끊겨 있으면 컨트롤러가 큐에 보관한다. */
 class NotifyListener : NotificationListenerService() {
     private val recent = LinkedHashMap<String, Long>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
@@ -50,6 +56,16 @@ class NotifyListener : NotificationListenerService() {
             if (recent.containsKey(key)) return
             recent[key] = now
         }
-        GlassController.sendNotification(pkg, title.take(200), text.take(1000), sbn.postTime)
+        if (Prefs.notifyMode(this) == "overlay") {
+            val app = applicationContext
+            val label = runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault("")
+            val json = JSONObject().put("type", "notify").put("app", label)
+                .put("title", title.take(80)).put("text", text.take(200)).toString()
+            val time = sbn.postTime
+            scope.launch {
+                // 오버레이 앱에 닿지 않으면(꺼져 있거나 연결 실패) 글래스 기본 알림으로 대신 보낸다
+                if (!OverlayLink.send(app, json)) GlassController.sendNotification(pkg, title.take(200), text.take(1000), time)
+            }
+        } else GlassController.sendNotification(pkg, title.take(200), text.take(1000), sbn.postTime)
     }
 }

@@ -23,6 +23,7 @@ It exists because the official app often loses its connection to the glasses and
   - **Notifications** – choose how forwarded notifications appear: the glasses' default notification, or a translucent banner drawn by the overlay app (up to 4 lines of body, wakes the screen). The expanded panel also lists the 4 latest notifications.
   - **Navigation** – choose between the glasses' navigation card and a small HUD on the right side of the screen (turn arrow, distance, guidance text) that hides itself when the signal stops, so the glasses stay usable while navigating. If the overlay app can't be reached, the default path is used for that message.
   - **Open links on the glasses** – share a link (e.g. from the YouTube app's share button) to "Open on glasses"; the overlay app opens it on the glasses using whichever app Android picks there (you get the usual app chooser for links that have no default).
+  - **File manager** – browse the phone and the glasses side by side (toggle at the top), tick files and folders, switch to the other side to pick a destination folder, switch back and press the transfer button. Lists and thumbnails travel over Bluetooth; the files themselves go over Wi-Fi, so the phone and the glasses must be on the same network or the glasses must be connected to the phone's hotspot (otherwise the transfer just reports that it can't reach the glasses). Files are copied, never moved, and a name that already exists gets a ` (1)` suffix instead of being overwritten. The transfer keeps running when you rotate the screen, and the app switches to the destination side when it finishes.
 - Light / dark / system theme, and UI in Korean, English, Chinese, Japanese and Russian.
 
 Not supported yet: Google Maps navigation (its notification format has not been captured), other map apps.
@@ -49,10 +50,12 @@ JDK 17 and the Android SDK are required.
 | Bluetooth (connect) | talk to the glasses |
 | Notification access | forward notifications / read Naver Map guidance |
 | Calendar (read, optional) | send today's/tomorrow's events to the overlay app on the glasses |
+| All files access (optional) | browse the phone's storage and write received files in the file manager |
+| Network (`INTERNET`) | the file manager's Wi-Fi transfer; used only to reach the glasses on the local network |
 | Post notifications, foreground service | keep the connection alive and show its status |
 | Run at boot, ignore battery optimization | restore the connection after reboot, avoid being killed |
 
-The app declares **no INTERNET permission**: nothing leaves your phone except what is sent over Bluetooth to your glasses.
+Everything goes to your glasses: over Bluetooth, and – only while you transfer files in the file manager – over plain HTTP on the local network (same Wi-Fi or your phone's hotspot). The app declares `INTERNET` and allows cleartext traffic for that, and talks to no server on the internet. The glasses open a temporary server only for the duration of a transfer; every request needs a random one-time token that is handed over via Bluetooth, and the glasses only expose their internal storage. Don't run transfers on a network you don't trust.
 Notification text you forward is shown on the glasses and is not stored. If you enable calendar sync, event titles and times are sent over Bluetooth to the overlay app on your glasses (which keeps the last list on the glasses so it can be shown while the phone is away).
 
 The in-app event log is shown on screen only. If it lists an "unknown guidance phrase" from Naver Map it may contain place names, so check before pasting it into a public issue.
@@ -67,6 +70,11 @@ The overlay app listens on its own RFCOMM service UUID. The frame format is the 
 | `notify` | `app`, `title`, `text` | one banner; the glasses also keep a short history |
 | `open` | `url` | an `http(s)` link to open on the glasses |
 | `navi` | `code`, `dist`, `next`, `title` / `end` | `code` is the official turn-type code; sent while guidance continues, the HUD hides itself after ~8 s of silence |
+| `fs_list` | `id`, `path`, `off` | folder listing, paged to fit one frame; answered with `fs_r` (`entries`, `next`) |
+| `fs_thumb` | `id`, `path`, `px` | small JPEG thumbnail as base64 in the `fs_r` reply |
+| `fs_serve` / `fs_stop` | `id` | start / stop the glasses' temporary HTTP server; the reply carries `ips`, `port`, `token` |
+
+The `fs_*` requests are request/response over a connection that stays open while the file manager is shown (replies are `fs_r` with the same `id`, and they are not acknowledged with `ack`). The files themselves use the glasses' temporary HTTP server: `GET /tree`, `GET /dl`, `GET /uniq`, `PUT /ul`, all with `?p=<path>&t=<token>`. The glasses are always the server and the phone always the client, so uploads and downloads use the same code path.
 
 ## Development
 

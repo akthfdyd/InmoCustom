@@ -25,7 +25,7 @@ object OverlayLink {
     private val lock = Mutex()
 
     @SuppressLint("MissingPermission")
-    private fun connect(ctx: Context): BluetoothSocket? {
+    internal fun connect(ctx: Context): BluetoothSocket? {
         val addr = Prefs.address(ctx) ?: return null
         val sock = try {
             val adapter = (ctx.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
@@ -41,7 +41,7 @@ object OverlayLink {
         } finally { watchdog.interrupt() }
     }
 
-    private fun write(sock: BluetoothSocket, json: String) {
+    internal fun write(sock: BluetoothSocket, json: String) {
         val body = json.toByteArray(Charsets.UTF_8)
         require(body.size <= Protocol.MAX_FRAME) { "too large" }
         sock.outputStream.write(byteArrayOf(0, 0, 0, 0, (body.size shr 8).toByte(), body.size.toByte()) + body)

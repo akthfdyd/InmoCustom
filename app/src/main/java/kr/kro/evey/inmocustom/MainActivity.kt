@@ -140,6 +140,7 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
     var tick by remember { mutableIntStateOf(0) }
     var picking by remember { mutableStateOf(false) }
     var remote by remember { mutableStateOf(false) }
+    val filesNav: FilesNav = androidx.lifecycle.viewmodel.compose.viewModel()
     var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // 언어 변경으로 액티비티가 재생성돼도 설정 화면 유지
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -162,6 +163,10 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
 
     if (remote) {
         RemoteScreen(onBack = { remote = false })
+        return
+    }
+    if (filesNav.open) {
+        FilesScreen(onBack = { filesNav.open = false })
         return
     }
     if (settings) {
@@ -234,6 +239,14 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
                 val connected = st.status == Status.CONNECTED
                 LevelSlider(stringResource(R.string.volume), st.volume, connected, steps = Protocol.GLASS_VOLUME_MAX) { GlassController.sendVolume(it) }
                 LevelSlider(stringResource(R.string.brightness), st.brightness, connected) { GlassController.sendBrightness(it) }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.files_card_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.files_card_desc), style = MaterialTheme.typography.bodySmall)
+                Button(onClick = { filesNav.open = true }) { Text(stringResource(R.string.files_open)) }
             }
         }
 

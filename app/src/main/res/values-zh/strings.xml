@@ -37,6 +37,17 @@
     <string name="tips_body">• 请将本应用从电池优化中排除。\n• 请强制停止 INMO 官方应用。眼镜同一时间只能连接一个应用。</string>
     <string name="battery_opt">从电池优化中排除</string>
     <string name="log_title">事件日志</string>
+    <string name="log_open_hint">点按查看完整日志</string>
+    <string name="help_title">帮助</string>
+    <string name="help_card_desc">眼镜开发者模式的开启方法,以及本项目的 GitHub 地址。</string>
+    <string name="help_open">打开帮助</string>
+    <string name="help_dev_title">INMO Air 开发者模式</string>
+    <string name="help_dev_steps">1. 先把眼镜的语言改为英语(其他语言可能无法继续后面的步骤)。\n2. 反复尝试关闭应用,直到弹出 Android 对话框,选择 "App info"。转动头部会出现圆形光标,用它来点按。\n3. 在 App info 中点按放大镜,用英文搜索 "Settings",打开齿轮图标的 Settings 并点按 "OPEN"。\n4. 向下滑动到 "About device",连续点按 "Build number" 7 次。\n5. 返回后进入 System > Developer options,开启 "USB debugging"。</string>
+    <string name="help_dev_note">这是 2022 年一篇博客中的非官方方法。不同固件可能有所不同,请自行承担风险。</string>
+    <string name="help_dev_guide">参考: Qiita 文章(开启 INMO AIR 的开发者选项)</string>
+    <string name="help_github_title">GitHub</string>
+    <string name="help_github_phone">手机应用(本应用)</string>
+    <string name="help_github_glasses">眼镜悬浮层应用</string>
     <string name="none">(无)</string>
     <string name="back">返回</string>
     <string name="picker_title">选择连接目标</string>

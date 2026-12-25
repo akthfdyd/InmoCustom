@@ -37,6 +37,17 @@
     <string name="tips_body">• Исключите это приложение из оптимизации батареи.\n• Принудительно остановите официальное приложение INMO. Очки подключаются только к одному приложению за раз.</string>
     <string name="battery_opt">Исключить из оптимизации батареи</string>
     <string name="log_title">Журнал событий</string>
+    <string name="log_open_hint">Нажмите, чтобы открыть весь журнал</string>
+    <string name="help_title">Справка</string>
+    <string name="help_card_desc">Как включить режим разработчика на очках и страницы проекта на GitHub.</string>
+    <string name="help_open">Открыть справку</string>
+    <string name="help_dev_title">Режим разработчика INMO Air</string>
+    <string name="help_dev_steps">1. Сначала переключите язык очков на английский (на других языках следующие шаги могут не сработать).\n2. Повторяйте попытку закрыть приложение, пока не появится диалог Android, и выберите "App info". При движении головой появляется круглый курсор — нажимайте им.\n3. В App info нажмите на лупу, найдите "Settings" (по-английски), откройте Settings со значком шестерёнки и нажмите "OPEN".\n4. Прокрутите вниз до "About device" и нажмите "Build number" 7 раз.\n5. Вернитесь назад, откройте System > Developer options и включите "USB debugging".</string>
+    <string name="help_dev_note">Это неофициальный способ из блога 2022 года. На другой прошивке он может отличаться; вы действуете на свой риск.</string>
+    <string name="help_dev_guide">Источник: статья на Qiita (включение параметров разработчика на INMO AIR)</string>
+    <string name="help_github_title">GitHub</string>
+    <string name="help_github_phone">Приложение для телефона (это приложение)</string>
+    <string name="help_github_glasses">Оверлей-приложение для очков</string>
     <string name="none">(пусто)</string>
     <string name="back">Назад</string>
     <string name="picker_title">Выбор очков</string>

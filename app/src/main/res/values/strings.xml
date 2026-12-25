@@ -41,6 +41,17 @@
     <string name="tips_body">• Exclude this app from battery optimization.\n• Force-stop the official INMO app. The glasses connect to only one app at a time.</string>
     <string name="battery_opt">Exclude from battery optimization</string>
     <string name="log_title">Event log</string>
+    <string name="log_open_hint">Tap to see the full log</string>
+    <string name="help_title">Help</string>
+    <string name="help_card_desc">How to turn on developer mode on the glasses, and the GitHub pages of this project.</string>
+    <string name="help_open">Open help</string>
+    <string name="help_dev_title">INMO Air developer mode</string>
+    <string name="help_dev_steps">1. Change the glasses\' language to English first (other languages may block the next steps).\n2. Keep trying to close an app until an Android dialog appears, then choose "App info". Moving your head shows a round cursor; tap with it.\n3. In App info, tap the magnifier, search for "Settings" (in English), open the gear-icon Settings and tap "OPEN".\n4. Scroll down to "About device" and tap "Build number" 7 times.\n5. Go back, open System > Developer options and turn on "USB debugging".</string>
+    <string name="help_dev_note">This is an unofficial method from a 2022 blog post. It may differ on other firmware versions, and you do it at your own risk.</string>
+    <string name="help_dev_guide">Reference: Qiita article (enable developer options on INMO AIR)</string>
+    <string name="help_github_title">GitHub</string>
+    <string name="help_github_phone">Phone app (this app)</string>
+    <string name="help_github_glasses">Glasses overlay app</string>
     <string name="none">(none)</string>
     <string name="back">Back</string>
     <string name="picker_title">Select glasses</string>

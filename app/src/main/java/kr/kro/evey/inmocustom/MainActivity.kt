@@ -130,7 +130,6 @@ private fun listenerEnabled(ctx: Context) =
 private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String) -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val st by GlassController.state.collectAsStateWithLifecycle()
-    val logs by GlassController.log.collectAsStateWithLifecycle()
 
     var btOk by remember { mutableStateOf(hasBtPermission(ctx)) }
     var wanted by remember { mutableStateOf(Prefs.wanted(ctx)) }
@@ -141,6 +140,7 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
     var picking by remember { mutableStateOf(false) }
     var remote by remember { mutableStateOf(false) }
     val filesNav: FilesNav = androidx.lifecycle.viewmodel.compose.viewModel()
+    val infoNav: InfoNav = androidx.lifecycle.viewmodel.compose.viewModel()
     var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) } // 언어 변경으로 액티비티가 재생성돼도 설정 화면 유지
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -167,6 +167,14 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
     }
     if (filesNav.open) {
         FilesScreen(onBack = { filesNav.open = false })
+        return
+    }
+    if (infoNav.logOpen) {
+        LogScreen(onBack = { infoNav.logOpen = false })
+        return
+    }
+    if (infoNav.helpOpen) {
+        HelpScreen(onBack = { infoNav.helpOpen = false })
         return
     }
     if (settings) {
@@ -340,13 +348,8 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.log_title), style = MaterialTheme.typography.titleMedium)
-                logs.takeLast(25).reversed().forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-                if (logs.isEmpty()) Text(stringResource(R.string.none), style = MaterialTheme.typography.bodySmall)
-            }
-        }
+        LogCard(onOpen = { infoNav.logOpen = true })
+        HelpCard(onOpen = { infoNav.helpOpen = true })
     }
 }
 

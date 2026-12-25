@@ -37,6 +37,17 @@
     <string name="tips_body">• バッテリー最適化の対象からこのアプリを除外してください。\n• INMO公式アプリは強制終了しておいてください。グラスは一度に1つのアプリとしか接続できません。</string>
     <string name="battery_opt">バッテリー最適化から除外</string>
     <string name="log_title">イベントログ</string>
+    <string name="log_open_hint">タップして全ログを表示</string>
+    <string name="help_title">ヘルプ</string>
+    <string name="help_card_desc">グラスの開発者モードの有効化方法と、このプロジェクトのGitHubです。</string>
+    <string name="help_open">ヘルプを開く</string>
+    <string name="help_dev_title">INMO Air 開発者モード</string>
+    <string name="help_dev_steps">1. まずグラスの言語を英語に変更します(他の言語だと次の手順に進めないことがあります)。\n2. アプリを閉じる操作を繰り返し、Android のダイアログが表示されたら「App info」を選びます。頭を動かすと丸いカーソルが表示されるので、それでタップします。\n3. App info で虫眼鏡をタップし、英語で「Settings」を検索して、歯車アイコンの Settings を開き「OPEN」をタップします。\n4. 下にスクロールして「About device」の「Build number」を7回タップします。\n5. 戻って System > Developer options を開き、「USB debugging」を有効にします。</string>
+    <string name="help_dev_note">2022年のブログ記事にある非公式の方法です。ファームウェアによって異なる場合があり、実行は自己責任です。</string>
+    <string name="help_dev_guide">参考: Qiita の記事(INMO AIR の開発者向けオプションを有効にする)</string>
+    <string name="help_github_title">GitHub</string>
+    <string name="help_github_phone">スマホアプリ(このアプリ)</string>
+    <string name="help_github_glasses">グラス用オーバーレイアプリ</string>
     <string name="none">(なし)</string>
     <string name="back">戻る</string>
     <string name="picker_title">接続先を選択</string>

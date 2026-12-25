@@ -37,7 +37,6 @@ class InfoNav : ViewModel() {
 
 private const val REPO_PHONE = "https://github.com/akthfdyd/InmoCustom"
 private const val REPO_GLASSES = "https://github.com/akthfdyd/smart_glasses_overlay"
-private const val GUIDE_DEV_MODE = "https://qiita.com/ksasao/items/973c6e672658f7f983bd"
 
 /** 메인 화면 맨 아래의 이벤트 로그 카드. 최근 한 줄만 보이고, 누르면 전체 로그 화면으로 간다. */
 @Composable
@@ -102,7 +101,6 @@ fun HelpScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.help_dev_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.help_dev_steps), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.help_dev_note), style = MaterialTheme.typography.bodySmall)
-                LinkText(stringResource(R.string.help_dev_guide), GUIDE_DEV_MODE)
             }
         }
         Card(Modifier.fillMaxWidth()) {

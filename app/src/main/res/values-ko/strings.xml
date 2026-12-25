@@ -42,9 +42,8 @@
     <string name="help_card_desc">글래스 개발자 모드 켜는 방법과 이 프로젝트의 GitHub 주소입니다.</string>
     <string name="help_open">도움말 열기</string>
     <string name="help_dev_title">INMO Air 개발자 모드</string>
-    <string name="help_dev_steps">1. 글래스의 언어를 먼저 영어로 바꿉니다(다른 언어에서는 다음 단계가 막힐 수 있습니다).\n2. 앱을 닫으려는 동작을 반복해 안드로이드 대화상자가 뜨면 "App info"를 선택합니다. 고개를 움직이면 둥근 커서가 나타나고, 그 커서로 탭합니다.\n3. App info에서 돋보기를 눌러 영어로 "Settings"를 검색하고, 톱니바퀴 아이콘의 Settings를 열어 "OPEN"을 누릅니다.\n4. 아래로 내려 "About device"에서 "Build number"를 7번 탭합니다.\n5. 뒤로 가서 System > Developer options에서 "USB debugging"을 켭니다.</string>
-    <string name="help_dev_note">2022년 블로그 글에 나온 비공식 방법입니다. 펌웨어에 따라 다를 수 있고, 진행은 본인 책임입니다.</string>
-    <string name="help_dev_guide">참고: Qiita 글 (INMO AIR 개발자 옵션 켜기)</string>
+    <string name="help_dev_steps">1. 글래스의 언어를 먼저 영어로 바꿉니다(다른 언어에서는 다음 단계가 막힐 수 있습니다).\n2. 앱을 닫으려는 동작을 반복해 안드로이드 앱 크래시(오류) 창이 뜨면 "App info"를 선택합니다. 고개를 움직이면 둥근 커서가 나타나고, 그 커서로 탭합니다.\n3. App info에서 돋보기를 눌러 영어로 "Settings"를 검색하고, 톱니바퀴 아이콘의 Settings를 열어 "OPEN"을 누릅니다.\n4. 아래로 내려 "About device"에서 "Build number"를 7번 탭합니다.\n5. 뒤로 가서 System > Developer options에서 "USB debugging"을 켭니다.</string>
+    <string name="help_dev_note">비공식 방법이며 펌웨어에 따라 다를 수 있습니다. 진행은 본인 책임입니다.</string>
     <string name="help_github_title">GitHub</string>
     <string name="help_github_phone">폰 앱 (이 앱)</string>
     <string name="help_github_glasses">글래스 오버레이 앱</string>

@@ -24,6 +24,7 @@ It exists because the official app often loses its connection to the glasses and
   - **Navigation** – choose between the glasses' navigation card and a small HUD on the right side of the screen (turn arrow, distance, guidance text) that hides itself when the signal stops, so the glasses stay usable while navigating. If the overlay app can't be reached, the default path is used for that message.
   - **Open links on the glasses** – share a link (e.g. from the YouTube app's share button) to "Open on glasses"; the overlay app opens it on the glasses using whichever app Android picks there (you get the usual app chooser for links that have no default).
   - **File manager** – browse the phone and the glasses side by side (toggle at the top), tick files and folders, switch to the other side to pick a destination folder, switch back and press the transfer button. Lists and thumbnails travel over Bluetooth; the files themselves go over Wi-Fi, so the phone and the glasses must be on the same network or the glasses must be connected to the phone's hotspot (otherwise the transfer just reports that it can't reach the glasses). Files are copied, never moved, and a name that already exists gets a ` (1)` suffix instead of being overwritten. The transfer keeps running when you rotate the screen, and the app switches to the destination side when it finishes.
+- **Glasses Wi-Fi** – shows which Wi-Fi the glasses are on, reconnects them to it with one button (the glasses use the network they already have saved, so no password is needed), or switches them to another network by picking it from the list of nearby Wi-Fi networks and typing the password (networks the glasses already know connect straight away) – the same Bluetooth messages the official app uses. The password is sent to the glasses only; it is never stored or logged on the phone. Password-protected (WPA/WPA2) networks only. Your phone can't scan its own hotspot, so under "Enter name" you can tick "save as my phone's tethering": only the name is stored (never the password), and it is then listed first whenever tethering is on.
 - Light / dark / system theme, and UI in Korean, English, Chinese, Japanese and Russian.
 
 Not supported yet: Google Maps navigation (its notification format has not been captured), other map apps.
@@ -52,6 +53,7 @@ JDK 17 and the Android SDK are required.
 | Calendar (read, optional) | send today's/tomorrow's events to the overlay app on the glasses |
 | All files access (optional) | browse the phone's storage and write received files in the file manager |
 | Network (`INTERNET`) | the file manager's Wi-Fi transfer; used only to reach the glasses on the local network |
+| Location (optional) | only so Android lets the app list nearby Wi-Fi names when you pick a network for the glasses; the phone's location is never read or stored |
 | Post notifications, foreground service | keep the connection alive and show its status |
 | Run at boot, ignore battery optimization | restore the connection after reboot, avoid being killed |
 

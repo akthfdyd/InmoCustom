@@ -95,6 +95,18 @@ object Protocol {
     fun brightness(percent: Int) = JSONObject()
         .put("level", percent.coerceIn(0, 100)).put("type", "brightness_info").toString()
 
+    // ---- 글래스 Wi-Fi (공식 앱 "Wi-Fi 설정" 과 같은 메시지) ----
+    private fun wifi(contentType: String, content: String?, ssid: String?, pwd: String?) = JSONObject()
+        .put("content", content ?: JSONObject.NULL).put("contentType", contentType).put("isApOpen", false)
+        .put("pwd", pwd ?: JSONObject.NULL).put("ssid", ssid ?: JSONObject.NULL).put("type", "wifi_ssid").toString()
+
+    /** 글래스의 현재 Wi-Fi 상태를 묻는다. */
+    fun wifiQuery() = wifi("query_glass_wlan", null, null, null)
+    /** 글래스에 저장된 네트워크면 그 네트워크로 접속하고, 없으면 sendWifiNotSaved 로 답한다(비밀번호 불필요). */
+    fun wifiConnectSaved(ssid: String) = wifi("query_wifi_isSaved", "PSK", ssid, null)
+    /** SSID 와 비밀번호로 접속시킨다(WPA/PSK). */
+    fun wifiSet(ssid: String, pwd: String) = wifi("wlan_set", "PSK", ssid, pwd)
+
     private fun party(address: String?, name: String?): Any =
         if (address == null) JSONObject.NULL else JSONObject()
             .put("activeTime", JSONObject.NULL)

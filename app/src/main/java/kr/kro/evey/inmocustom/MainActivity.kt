@@ -234,6 +234,8 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
             }
         }
 
+        WifiCard(connected = st.status == Status.CONNECTED, state = st.wifiState, ssid = st.wifiSsid)
+
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val connected = st.status == Status.CONNECTED

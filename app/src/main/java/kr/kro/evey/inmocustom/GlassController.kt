@@ -42,6 +42,10 @@ data class GlassState(
     val deviceName: String? = null,
     val shotStatus: Msg? = null,
     val shotUri: String? = null,
+    /** 글래스 Wi-Fi 상태: "connect"(붙음/전환 중) | "enable"(켜졌지만 미연결) | "notSaved"(저장 안 된 네트워크 요청) | null(모름) */
+    val wifiState: String? = null,
+    /** wifiState 가 "connect" 이고 접속이 끝났을 때의 SSID */
+    val wifiSsid: String? = null,
 )
 
 /**
@@ -172,6 +176,9 @@ object GlassController {
     fun sendBrightness(percent: Int) = send(Protocol.brightness(percent))
     /** 실험용: 내비 안내 메시지를 그대로 보낸다. */
     fun sendRaw(json: String): Boolean = send(json)
+
+    /** Wi-Fi 상태 응답을 새로 기다리기 전에 이전 값을 지운다. */
+    fun resetWifi() { _state.update { it.copy(wifiState = null) } }
 
     fun sendNotification(pkg: String, title: String, content: String, timeMs: Long) {
         val json = Protocol.notification(pkg, title, content, timeMs)
@@ -338,6 +345,19 @@ object GlassController {
                         s.send(Protocol.bindBonded(phoneAddr, local?.optString("name"), s.address, remote?.optString("name") ?: s.glassName))
                         log("TX bind_device bonded")
                     }
+                }
+            }
+            "wifi_ssid" -> if (o.optString("contentType") == "glassWifiState") {
+                val ssid = o.optString("ssid").takeUnless { it.isBlank() || it == "null" }
+                when (val c = o.optString("content")) {
+                    "connect" -> {
+                        val real = ssid?.takeUnless { it == "unknown ssid" }
+                        if (real != null) Prefs.setGlassSsid(Lang.app, real)
+                        _state.update { it.copy(wifiState = "connect", wifiSsid = real) }
+                    }
+                    "enable" -> _state.update { it.copy(wifiState = "enable", wifiSsid = null) }
+                    "sendWifiNotSaved" -> _state.update { it.copy(wifiState = "notSaved") }
+                    else -> log("RX wifi_ssid content=$c")
                 }
             }
             else -> log("RX $type")

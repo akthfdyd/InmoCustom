@@ -30,6 +30,15 @@ object Prefs {
     }
     fun setLang(ctx: Context, v: String) = sp(ctx).edit().putString("lang", v).apply()
 
+    /** 글래스가 마지막으로 붙어 있던 Wi-Fi 이름(재연결 버튼이 이 이름으로 접속을 요청) */
+    fun glassSsid(ctx: Context): String? = sp(ctx).getString("glassSsid", null)
+    fun setGlassSsid(ctx: Context, v: String) = sp(ctx).edit().putString("glassSsid", v).apply()
+
+    /** 사용자가 "내 폰 테더링 이름"으로 지정한 SSID(이름만 저장, 비밀번호는 저장하지 않는다) */
+    fun tetherSsid(ctx: Context): String? = sp(ctx).getString("tetherSsid", null)
+    fun setTetherSsid(ctx: Context, v: String?) =
+        sp(ctx).edit().apply { if (v == null) remove("tetherSsid") else putString("tetherSsid", v) }.apply()
+
     /** 폰 캘린더를 글래스 오버레이 앱으로 보낼지 */
     fun calendarPush(ctx: Context) = sp(ctx).getBoolean("calendarPush", false)
     fun setCalendarPush(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("calendarPush", v).apply()

@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         handleNaviExtra(intent)
         GlassController.init(this)
+        publishShareShortcut(this) // 언어를 바꾸면 액티비티가 다시 만들어져 라벨도 갱신된다
         // "연결 유지"가 켜져 있는데 서비스가 죽어 있으면(자동 시작 제한 등) 앱을 여는 순간 복구
         if (Prefs.wanted(this) && hasBtPermission(this)) runCatching { GlassService.start(this) }
         setContent {

@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.coroutines.android)
+    implementation(libs.okhttp) // Gemini Live(WebSocket)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

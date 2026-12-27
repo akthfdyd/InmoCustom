@@ -10,6 +10,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Lang.app = this
+        Chat.load(this)
     }
 }
 

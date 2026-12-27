@@ -170,6 +170,15 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
         FilesScreen(onBack = { filesNav.open = false })
         return
     }
+    val liveModel: LiveModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    if (liveModel.settingsOpen) {
+        LiveSettingsScreen(onBack = { liveModel.settingsOpen = false })
+        return
+    }
+    if (liveModel.chatOpen) {
+        ChatScreen(onBack = { liveModel.chatOpen = false })
+        return
+    }
     if (infoNav.logOpen) {
         LogScreen(onBack = { infoNav.logOpen = false })
         return
@@ -244,6 +253,7 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
         }
 
         WifiCard(connected = st.status == Status.CONNECTED, state = st.wifiState, ssid = st.wifiSsid)
+        LiveCard(connected = st.status == Status.CONNECTED)
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

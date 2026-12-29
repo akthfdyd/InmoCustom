@@ -1,14 +1,20 @@
 package kr.kro.evey.inmocustom
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -42,23 +48,35 @@ import kotlinx.coroutines.launch
 class LiveModel : ViewModel() {
     var settingsOpen by mutableStateOf(false)
     var chatOpen by mutableStateOf(false)
+    var cameraOpen by mutableStateOf(false)
+    var currentOpen by mutableStateOf(false)
+    /** '현재 대화'를 연 대화방. 대화가 끝난 뒤에도 그 방을 보여 준다. */
+    var currentRoom = 0L
+    var draft by mutableStateOf("")
+    val currentList = LazyListState()
 
     var input by mutableStateOf("")
     var checking by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
     var menuOpen by mutableStateOf(false)
+    /** 열려 있는 통역 설정 목록(제목 리소스). 0 이면 없음. */
+    var choice by mutableStateOf(0)
     var asking by mutableStateOf(false)
     var askFailed by mutableStateOf(false)
 
     /** 설정값이 바뀌면 화면을 다시 그리기 위한 값. */
     var version by mutableStateOf(0)
 
-    fun toggle(start: Boolean) {
+    fun start(kind: LiveMode) {
         asking = true
         askFailed = false
+        val settings = LiveSettings(Lang.app)
         viewModelScope.launch {
             GlassService.start(Lang.app) // 글래스가 다시 붙어 올 서버가 떠 있어야 한다
-            askFailed = !LiveBridge.ask(Lang.app, start)
+            if (settings.phoneMic && (kind == LiveMode.TRANSLATE || kind == LiveMode.DUPLEX))
+                ContextCompat.startForegroundService(Lang.app, GlassService.micIntent(Lang.app, true))
+            askFailed = !LiveBridge.ask(Lang.app, true, kind)
+            if (askFailed && settings.phoneMic) runCatching { Lang.app.startService(GlassService.micIntent(Lang.app, false)) }
             asking = false
         }
     }
@@ -72,7 +90,8 @@ class LiveModel : ViewModel() {
             checking = false
             result.onSuccess {
                 settings.key = key
-                settings.models = it
+                settings.models = it.live
+                settings.translateModels = it.translate
                 input = ""
                 version++
             }.onFailure { error = it.message }
@@ -89,17 +108,17 @@ fun LiveCard(connected: Boolean) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.live_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.live_desc), style = MaterialTheme.typography.bodySmall)
-            val active = LiveBridge.active
+            val active = LiveBridge.active && LiveBridge.mode == LiveMode.TALK
             Button(
-                onClick = { if (active) LiveBridge.stop() else model.toggle(true) },
-                enabled = active || (connected && settings.hasKey && !model.asking),
+                onClick = { if (active) LiveBridge.stop() else model.start(LiveMode.TALK) },
+                enabled = active || (connected && settings.hasKey && !model.asking && !LiveBridge.active),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(if (active) R.string.live_stop else R.string.live_start)) }
-            if (active && settings.photoInterval < 0) {
+            if (active) {
                 OutlinedButton(
-                    onClick = { LiveBridge.sendPhoto() }, enabled = !LiveBridge.sendingPhoto,
+                    onClick = { model.currentRoom = Chat.room; model.currentOpen = true },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(if (LiveBridge.sendingPhoto) R.string.live_photo_sending else R.string.live_photo)) }
+                ) { Text(stringResource(R.string.chat_current)) }
             }
             if (!settings.hasKey) Text(stringResource(R.string.live_no_key), style = MaterialTheme.typography.bodySmall)
             if (model.askFailed) Text(stringResource(R.string.share_failed), style = MaterialTheme.typography.bodySmall,
@@ -177,6 +196,23 @@ fun LiveSettingsScreen(onBack: () -> Unit) {
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.translate_title), style = MaterialTheme.typography.titleMedium)
+                Choice(model, R.string.model_translate, settings.translateModels.map { it to it }, settings.translateModel,
+                    onOpen = { if (settings.hasKey && settings.translateModels.isEmpty()) model.loadModels(settings.key, settings) },
+                ) { settings.translateModel = it; changed() }
+                Choice(model, R.string.my_language, LiveSettings.languages, settings.myLanguage) { settings.myLanguage = it; changed() }
+                Choice(model, R.string.their_language, LiveSettings.languages, settings.theirLanguage) { settings.theirLanguage = it; changed() }
+                val female = stringResource(R.string.voice_female)
+                val male = stringResource(R.string.voice_male)
+                Choice(model, R.string.translate_voice,
+                    LiveSettings.voices.mapIndexed { i, name -> name to "$name (${if (i < 4) female else male})" } +
+                        (LiveSettings.SPEAKER_VOICE to stringResource(R.string.voice_speaker)),
+                    settings.voiceChoice,
+                ) { settings.voiceChoice = it; changed() }
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.photo_interval), style = MaterialTheme.typography.titleMedium)
                 listOf(
                     -1 to R.string.interval_none, 0 to R.string.interval_continuous,
@@ -189,6 +225,67 @@ fun LiveSettingsScreen(onBack: () -> Unit) {
                 }
                 Toggle(R.string.voice_photo, R.string.voice_photo_note, settings.voicePhoto) { settings.voicePhoto = it; changed() }
                 Toggle(R.string.web_search, R.string.web_search_note, settings.webSearch) { settings.webSearch = it; changed() }
+            }
+        }
+    }
+}
+
+/** 통역 카드: 세 가지 통역의 시작/종료와 상대방 말을 들을 마이크. */
+@Composable
+fun TranslateCard(connected: Boolean) {
+    val context = LocalContext.current
+    val model: LiveModel = viewModel()
+    val settings = LiveSettings(context)
+    model.version
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        settings.phoneMic = granted
+        model.version++
+    }
+    fun granted() = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.translate_title), style = MaterialTheme.typography.titleMedium)
+            listOf(
+                Triple(LiveMode.TRANSLATE, R.string.translate_start, R.string.translate_stop),
+                Triple(LiveMode.INTERPRET, R.string.interpret_start, R.string.interpret_stop),
+                Triple(LiveMode.DUPLEX, R.string.duplex_start, R.string.duplex_stop),
+            ).forEach { (kind, start, stop) ->
+                val running = LiveBridge.active && LiveBridge.mode == kind
+                Button(
+                    onClick = { if (running) LiveBridge.stop() else model.start(kind) },
+                    enabled = running || (connected && settings.hasKey && !model.asking && !LiveBridge.active),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(if (running) stop else start)) }
+            }
+            Text(stringResource(R.string.mic_source), style = MaterialTheme.typography.labelMedium)
+            val phone = settings.phoneMic && granted()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = !phone, enabled = !LiveBridge.active, onClick = { settings.phoneMic = false; model.version++ })
+                Text(stringResource(R.string.mic_glasses), Modifier.padding(end = 16.dp))
+                RadioButton(selected = phone, enabled = !LiveBridge.active, onClick = {
+                    if (granted()) { settings.phoneMic = true; model.version++ }
+                    else permission.launch(Manifest.permission.RECORD_AUDIO)
+                })
+                Text(stringResource(R.string.mic_phone))
+            }
+            Text(stringResource(R.string.mic_source_note), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun Choice(
+    model: LiveModel, title: Int, options: List<Pair<String, String>>, selected: String,
+    onOpen: () -> Unit = {}, set: (String) -> Unit,
+) {
+    Text(stringResource(title), style = MaterialTheme.typography.labelMedium)
+    Box {
+        OutlinedButton(onClick = { model.choice = title; onOpen() }, modifier = Modifier.fillMaxWidth()) {
+            Text(options.firstOrNull { it.first == selected }?.second ?: selected, Modifier.weight(1f)); Text("▾")
+        }
+        DropdownMenu(expanded = model.choice == title, onDismissRequest = { model.choice = 0 }) {
+            options.forEach { (value, label) ->
+                DropdownMenuItem(text = { Text(label) }, onClick = { model.choice = 0; set(value) })
             }
         }
     }

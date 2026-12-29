@@ -175,6 +175,14 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
         LiveSettingsScreen(onBack = { liveModel.settingsOpen = false })
         return
     }
+    if (liveModel.cameraOpen) {
+        PhoneCameraScreen(onBack = { liveModel.cameraOpen = false })
+        return
+    }
+    if (liveModel.currentOpen) {
+        CurrentChatScreen(onBack = { liveModel.currentOpen = false })
+        return
+    }
     if (liveModel.chatOpen) {
         ChatScreen(onBack = { liveModel.chatOpen = false })
         return
@@ -254,6 +262,7 @@ private fun Screen(themeMode: String, onTheme: (String) -> Unit, onLang: (String
 
         WifiCard(connected = st.status == Status.CONNECTED, state = st.wifiState, ssid = st.wifiSsid)
         LiveCard(connected = st.status == Status.CONNECTED)
+        TranslateCard(connected = st.status == Status.CONNECTED)
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

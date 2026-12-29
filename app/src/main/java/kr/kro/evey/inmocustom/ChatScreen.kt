@@ -13,6 +13,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -38,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
@@ -65,6 +73,73 @@ fun ChatScreen(onBack: () -> Unit) {
     } else {
         BackHandler { nav.room = null }
         Room(room, onBack = { nav.room = null })
+    }
+}
+
+/** 진행 중인 LIVE 대화. 말하기 어려운 곳에서는 아래 입력창으로 글을 보낸다. */
+@Composable
+fun CurrentChatScreen(onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    val model: LiveModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val active = LiveBridge.active && LiveBridge.mode == LiveMode.TALK
+    val settings = LiveSettings(LocalContext.current)
+    val room = if (active) Chat.room else model.currentRoom
+    val messages = Chat.messages.filter { it.room == room }.asReversed()
+    val list = model.currentList
+    LaunchedEffect(messages.firstOrNull()?.id) {
+        if (list.firstVisibleItemIndex <= 1) list.scrollToItem(0)
+    }
+    fun send() {
+        val text = model.draft.trim()
+        if (text.isNotEmpty() && LiveBridge.sendText(text)) {
+            model.draft = ""
+            list.requestScrollToItem(0)
+        }
+    }
+
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
+            Text(stringResource(R.string.chat_current), style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f).padding(start = 12.dp))
+            Text(stringResource(R.string.chat_quiet), Modifier.padding(end = 8.dp),
+                style = MaterialTheme.typography.labelLarge)
+            Switch(checked = active && LiveBridge.quiet, enabled = active, onCheckedChange = { LiveBridge.muteTalk(it) })
+        }
+        Text(stringResource(if (active) R.string.chat_quiet_note else R.string.live_stopped),
+            style = MaterialTheme.typography.bodySmall)
+        LazyColumn(
+            state = list,
+            reverseLayout = true,
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Top),
+        ) {
+            items(messages, key = { it.id }) { Bubble(it) }
+        }
+        if (active) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 주기 촬영 중에는 글래스 사진을 따로 보내지 않는다(LIVE 카드와 같다).
+            if (settings.photoInterval < 0) OutlinedButton(
+                onClick = { LiveBridge.sendPhoto() }, enabled = !LiveBridge.sendingPhoto, modifier = Modifier.weight(1f),
+            ) { Text(stringResource(if (LiveBridge.sendingPhoto) R.string.live_photo_sending else R.string.chat_photo_glasses)) }
+            OutlinedButton(onClick = { model.cameraOpen = true }, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.chat_photo_phone))
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = model.draft,
+                onValueChange = { model.draft = it },
+                placeholder = { Text(stringResource(R.string.chat_input_hint)) },
+                enabled = active,
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { send() }),
+                modifier = Modifier.weight(1f),
+            )
+            Button(onClick = ::send, enabled = active && model.draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) {
+                Text(stringResource(R.string.chat_send))
+            }
+        }
     }
 }
 

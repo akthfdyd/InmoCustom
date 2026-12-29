@@ -238,7 +238,14 @@ fun FilesScreen(onBack: () -> Unit) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.files_selected, cur.selected.size), Modifier.weight(1f))
-                    if (cur.selected.isNotEmpty()) TextButton(onClick = { cur.selected = emptySet() }) { Text(stringResource(R.string.files_clear)) }
+                    if (cur.selected.isNotEmpty()) {
+                        TextButton(onClick = { cur.selected = emptySet() }) { Text(stringResource(R.string.files_clear)) }
+                        // 지금 보고 있는 폴더의 항목(파일·폴더)을 모두 더한다. 다른 폴더에서 고른 것은 그대로 둔다.
+                        val here = cur.listing?.takeIf { cur.loadedKey == "${cur.path}#${cur.reload}" }?.entries.orEmpty().map { cur.child(it.name) }
+                        TextButton(onClick = { cur.selected = cur.selected + here }, enabled = !cur.selected.containsAll(here)) {
+                            Text(stringResource(R.string.files_select_all))
+                        }
+                    }
                 }
                 Button(
                     onClick = { m.send() },

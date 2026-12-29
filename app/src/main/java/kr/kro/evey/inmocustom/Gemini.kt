@@ -18,6 +18,8 @@ import java.util.concurrent.TimeUnit
 
 /** Gemini API 요청 본문과 응답 해석. 키는 로그에 남기지 않는다. */
 
+data class ModelList(val live: List<String>, val translate: List<String>)
+
 object GeminiJson {
     fun base64(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)
 
@@ -26,15 +28,35 @@ object GeminiJson {
     private fun inline(mime: String, data: ByteArray) =
         JSONObject().put("inline_data", JSONObject().put("mime_type", mime).put("data", base64(data)))
 
-    /** 모델 목록 응답에서 LIVE 대화에 쓸 수 있는 모델 이름만 고른다. */
-    fun liveModels(response: JSONObject): List<String> {
+    /** 모델 목록 응답에서 실시간 연결에 쓰는 모델만 골라 대화용과 통역용으로 나눈다. */
+    fun liveModels(response: JSONObject): ModelList {
         val list = response.optJSONArray("models") ?: JSONArray()
         val all = (0 until list.length()).map { list.getJSONObject(it) }.map { model ->
             val methods = model.optJSONArray("supportedGenerationMethods") ?: JSONArray()
             model.getString("name").removePrefix("models/") to
                 (0 until methods.length()).map { methods.getString(it) }
         }
-        return all.filter { "bidiGenerateContent" in it.second && "translate" !in it.first }.map { it.first }.sorted()
+        val (translate, live) = all.filter { "bidiGenerateContent" in it.second }.map { it.first }.sorted()
+            .partition { "translate" in it }
+        return ModelList(live, translate)
+    }
+
+    /** voice 가 null 이면 모델이 말하는 사람의 목소리를 따라 한다. 그러면 말할 때마다 목소리가 달라질 수 있다. */
+    fun translateSetup(model: String, target: String, voice: String?): JSONObject {
+        val generation = JSONObject()
+            .put("responseModalities", JSONArray().put("AUDIO"))
+            .put("translationConfig", JSONObject()
+                .put("targetLanguageCode", target)
+                .put("echoTargetLanguage", false))
+        voice?.let {
+            generation.put("speechConfig", JSONObject().put("voiceConfig",
+                JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", it))))
+        }
+        return JSONObject().put("setup", JSONObject()
+            .put("model", "models/$model")
+            .put("inputAudioTranscription", JSONObject())
+            .put("outputAudioTranscription", JSONObject())
+            .put("generationConfig", generation))
     }
 
     const val TAKE_PHOTO = "take_photo"
@@ -115,6 +137,8 @@ object GeminiJson {
     fun searchResponse(id: String, text: String?) = functionResponse(
         id, WEB_SEARCH, if (text != null) "result" else "error", text ?: "The search failed.")
 
+    fun realtimeText(text: String): JSONObject = JSONObject().put("realtimeInput", JSONObject().put("text", text))
+
     fun realtime(kind: String, mime: String, data: ByteArray): JSONObject = JSONObject().put(
         "realtimeInput", JSONObject().put(kind, JSONObject().put("data", base64(data)).put("mimeType", mime)))
 }
@@ -124,7 +148,7 @@ object GeminiHttp {
     private const val HOST = "generativelanguage.googleapis.com"
 
     /** 키를 확인하면서 쓸 수 있는 모델 목록을 받는다. 결과는 main 핸들러에서 돌려준다. */
-    fun models(key: String, main: Handler, done: (Result<List<String>>) -> Unit) {
+    fun models(key: String, main: Handler, done: (Result<ModelList>) -> Unit) {
         val request = Request.Builder()
             .url("https://$HOST/v1beta/models?pageSize=1000")
             .header("x-goog-api-key", key)

@@ -45,6 +45,9 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.coroutines.android)
     implementation(libs.okhttp) // Gemini Live(WebSocket)
+    implementation(libs.androidx.camera.camera2) // 폰 카메라로 찍어 보내기
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

@@ -70,6 +70,7 @@ class GlassService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_MIC -> { useMic(intent.getBooleanExtra("on", false)); return START_STICKY }
             ACTION_DISCONNECT -> { GlassController.disconnect(); stopSelf(); return START_NOT_STICKY }
             ACTION_CONNECT -> GlassController.connect()
             else -> if (Prefs.wanted(this)) {
@@ -78,6 +79,16 @@ class GlassService : Service() {
             }
         }
         return START_STICKY
+    }
+
+    /** 통역에서 폰 마이크를 쓰는 동안 화면이 꺼져도 녹음되게 서비스 유형을 올린다. 앱이 화면에 있을 때만 올릴 수 있다. */
+    private fun useMic(on: Boolean) {
+        if (Build.VERSION.SDK_INT < 30) return
+        val n = buildNotification(GlassController.state.value)
+        val device = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        val type = if (on) device or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else device
+        runCatching { startForeground(NOTI_ID, n, type) }
+            .onFailure { android.util.Log.w("Live", "mic service: $it") }
     }
 
     override fun onDestroy() {
@@ -128,6 +139,9 @@ class GlassService : Service() {
     companion object {
         const val CHANNEL = "glass_status"
         const val NOTI_ID = 1
+        private const val ACTION_MIC = "kr.kro.evey.inmocustom.MIC"
+        fun micIntent(ctx: Context, on: Boolean): Intent =
+            Intent(ctx, GlassService::class.java).setAction(ACTION_MIC).putExtra("on", on)
         const val ACTION_CONNECT = "kr.kro.evey.inmocustom.CONNECT"
         const val ACTION_DISCONNECT = "kr.kro.evey.inmocustom.DISCONNECT"
 

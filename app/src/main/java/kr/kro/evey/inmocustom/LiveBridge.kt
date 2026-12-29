@@ -24,7 +24,8 @@ import kotlin.concurrent.thread
  * 글래스는 마이크·카메라·스피커만 맡고 Gemini 접속은 폰이 한다.
  * 프레임: 종류 1바이트 + 길이 4바이트(BE) + 내용.
  *  글래스→폰: A 마이크(16kHz PCM), P 사진(JPEG, 빈 내용이면 실패), S 종료
- *  폰→글래스: R 준비됨, A 음성(24kHz PCM), F 재생 중단, C 촬영 요청, E 오류 문장, S 종료
+ *  폰→글래스: R 준비됨, A 음성(24kHz PCM), F 재생 중단, C 촬영 요청, E 오류 문장, S 종료,
+ *            T 상태음(lost: AI 끊김, restored: 다시 연결, mic: 마이크가 안 옴), K 링크 깨우기(내용 없음)
  */
 /** 글래스를 거쳐 하는 AI 기능. */
 enum class LiveMode(val title: Int) {
@@ -37,6 +38,10 @@ object LiveBridge {
     private val UUID_LIVE: UUID = UUID.fromString("c3a1f8d2-6b4e-4f0a-9a57-2d8e1b7c4a90")
     private const val PHOTO_TIMEOUT_MS = 10_000L
     private const val MODE_WAIT_MS = 15_000L
+    private const val RESUME_WAIT_MS = 60_000L
+    private const val MIC_CHECK_MS = 5_000L
+    private const val KEEP_AWAKE_MS = 2_000L
+    private const val MIC_BYTES_PER_CHECK = 32 * MIC_CHECK_MS // 16kHz 16bit = 1ms 당 32바이트
     private val main = Handler(Looper.getMainLooper())
 
     /** 대화 중인지(화면 표시용). */
@@ -54,6 +59,10 @@ object LiveBridge {
     /** 폰에서 고른 종류. 곧 붙어 올 글래스의 접속에 적용한다. 글래스에서 시작하면 LIVE 대화다. */
     private var requested = LiveMode.TALK
     private var requestedAt = 0L
+
+    /** 글래스와의 블루투스가 끊겨 끝난 대화. 곧 다시 붙으면 이어받는다. */
+    private class Resume(val kind: LiveMode, val handle: String?, val at: Long)
+    private var resume: Resume? = null
 
     @Volatile private var listening = false
     private var server: BluetoothServerSocket? = null
@@ -93,10 +102,15 @@ object LiveBridge {
     }
 
     private fun begin(app: Context, socket: BluetoothSocket) {
+        // 끝난 줄 모르는 이전 대화가 남아 있으면 글래스가 끊겨 다시 붙은 것이다.
+        session?.let { resume = it.snapshot() }
         session?.end()
-        val chosen = if (SystemClock.elapsedRealtime() - requestedAt < MODE_WAIT_MS) requested else LiveMode.TALK
+        val asked = requestedAt != 0L && SystemClock.elapsedRealtime() - requestedAt < MODE_WAIT_MS
+        val last = resume?.takeIf { !asked && SystemClock.elapsedRealtime() - it.at < RESUME_WAIT_MS }
+        resume = null
+        val chosen = if (asked) requested else last?.kind ?: LiveMode.TALK
         requestedAt = 0
-        val next = Session(app, socket, chosen)
+        val next = Session(app, socket, chosen, last?.handle)
         session = next
         mode = chosen
         quiet = false
@@ -124,7 +138,12 @@ object LiveBridge {
     /** 폰으로 찍은 사진을 LIVE 대화에 보낸다. 메인 스레드에서 부른다. */
     fun sendPhonePhoto(jpeg: ByteArray): Boolean = session?.phonePhoto(jpeg) == true
 
-    private class Session(private val app: Context, private val socket: BluetoothSocket, private val kind: LiveMode) {
+    private class Session(
+        private val app: Context,
+        private val socket: BluetoothSocket,
+        private val kind: LiveMode,
+        private val resumeHandle: String?,
+    ) {
         private val settings = LiveSettings(app)
         private val outbox = LinkedBlockingDeque<Pair<Char, ByteArray>>()
         private val searcher = WebSearcher(app, main)
@@ -149,6 +168,45 @@ object LiveBridge {
         private val photoTimeout = Runnable { photoArrived(null) }
         private var micBytes = 0L
         private var startedAt = 0L
+        private var micChecked = 0L
+        private var micSilentWarned = false
+        private var micExpected = true
+        private val micCheck = object : Runnable {
+            override fun run() {
+                if (ended) return
+                val got = micBytes - micChecked
+                micChecked = micBytes
+                if (micExpected && got < MIC_BYTES_PER_CHECK * 7 / 10) {
+                    GlassController.log("글래스 마이크 수신 부족: ${got * 100 / MIC_BYTES_PER_CHECK}%")
+                }
+                if (micExpected && got == 0L) {
+                    if (!micSilentWarned) status("mic")
+                    micSilentWarned = true
+                } else micSilentWarned = false
+                main.postDelayed(this, MIC_CHECK_MS)
+            }
+        }
+
+        private fun status(name: String) = put('T', name.toByteArray())
+
+        /**
+         * 폰이 보낼 것이 없으면 블루투스가 절전(sniff, 500ms 간격)에 들어가 글래스의 마이크 전송이 거의 멈춘다.
+         * 그러면 AI 가 답하지 않아 계속 절전에 머문다. 작은 프레임을 주기적으로 보내 깨워 둔다.
+         */
+        private val keepAwake = object : Runnable {
+            override fun run() {
+                if (ended) return
+                put('K')
+                main.postDelayed(this, KEEP_AWAKE_MS)
+            }
+        }
+
+        private fun linkChanged(lost: Boolean) = status(if (lost) "lost" else "restored")
+
+        private fun resetTools() {
+            photoCalls.clear()
+            awaitingTool = false
+        }
 
         fun start() {
             wakeLock.acquire(60 * 60 * 1000L)
@@ -156,6 +214,7 @@ object LiveBridge {
             startedAt = SystemClock.elapsedRealtime()
             GlassController.log(Lang.s(if (kind == LiveMode.TALK) R.string.live_started else kind.title))
             thread(name = "LiveWrite", isDaemon = true) { writeLoop() }
+            main.postDelayed(keepAwake, KEEP_AWAKE_MS)
             if (!settings.hasKey) return fail(Lang.s(R.string.live_no_key))
             thread(name = "LiveRead", isDaemon = true) { readLoop() }
             if (kind != LiveMode.TALK) return startTranslate()
@@ -168,6 +227,7 @@ object LiveBridge {
                     if (ended || ready) return@LiveSession
                     ready = true
                     put('R')
+                    startMicCheck()
                     if (settings.photoInterval >= 0) nextPhoto()
                 },
                 onAudio = { if (!silent) put('A', it) },
@@ -178,6 +238,11 @@ object LiveBridge {
                 },
                 onTranscript = { fromUser, text -> if (!ended) Chat.stream("live", fromUser, text) },
                 onFailed = { if (!ended) fail(Lang.s(R.string.live_failed, it)) },
+                onLink = ::linkChanged,
+                onReset = ::resetTools,
+                log = GlassController::log,
+                watchResponse = true,
+                initialHandle = resumeHandle,
                 onToolCall = { call, name, args ->
                     if (ended) return@LiveSession
                     GlassController.log("tool $name")
@@ -219,6 +284,8 @@ object LiveBridge {
                         counted = true
                         if (++connected < count) return@LiveSession
                         ready = true
+                        micExpected = !(usePhoneMic && kind == LiveMode.TRANSLATE)
+                        startMicCheck()
                         // 되울림은 폰이 막으므로 글래스는 마이크를 끄지 않는다.
                         put('R', JSONObject().put("mute", false).put("camera", false)
                             .put("mic", !(usePhoneMic && kind == LiveMode.TRANSLATE)).toString().toByteArray())
@@ -240,6 +307,8 @@ object LiveBridge {
                     },
                     onTurnComplete = { Chat.endTurn(channel) },
                     onFailed = { if (!ended) fail(Lang.s(R.string.live_failed, it)) },
+                    onLink = ::linkChanged,
+                    log = GlassController::log,
                 )
             }
 
@@ -271,6 +340,22 @@ object LiveBridge {
             }
         }
 
+        private fun startMicCheck() {
+            micChecked = micBytes
+            main.removeCallbacks(micCheck)
+            main.postDelayed(micCheck, MIC_CHECK_MS)
+        }
+
+        /** 글래스와의 블루투스가 예고 없이 끊겼다. 다시 붙을 때를 위해 대화를 기억한다. */
+        fun snapshot() = Resume(kind, live?.handle, SystemClock.elapsedRealtime())
+
+        private fun linkDropped(why: String) {
+            if (ended) return
+            GlassController.log("글래스 LIVE 연결 끊김: $why")
+            resume = snapshot()
+            end()
+        }
+
         private fun fail(message: String) {
             GlassController.log(message)
             put('E', message.toByteArray())
@@ -281,6 +366,8 @@ object LiveBridge {
             if (ended) return
             ended = true
             main.removeCallbacks(photoTimeout)
+            main.removeCallbacks(micCheck)
+            main.removeCallbacks(keepAwake)
             photoWaiter = null
             searcher.cancelAll()
             live?.close()
@@ -317,7 +404,7 @@ object LiveBridge {
                 }
                 Thread.sleep(300) // 마지막 프레임이 나갈 시간
             } catch (e: Exception) {
-                main.post { end() }
+                main.post { linkDropped("송신 ${e.message}") }
             } finally {
                 runCatching { socket.close() }
             }
@@ -345,9 +432,14 @@ object LiveBridge {
                         'S' -> break
                     }
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                main.post { linkDropped("수신 ${e.message}") }
+                return
             }
-            main.post { end() }
+            main.post {
+                if (!ended) GlassController.log("글래스에서 LIVE 종료")
+                end()
+            }
         }
 
         private fun requestPhoto(done: (ByteArray?) -> Unit) {

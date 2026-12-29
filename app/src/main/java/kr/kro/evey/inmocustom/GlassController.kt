@@ -367,7 +367,7 @@ object GlassController {
     fun log(msg: String) {
         Log.d(TAG, msg)
         val t = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
-        _log.update { (it + "$t $msg").takeLast(60) }
+        _log.update { (it + "$t $msg").takeLast(300) }
     }
 
     /** 하나의 RFCOMM 연결. */

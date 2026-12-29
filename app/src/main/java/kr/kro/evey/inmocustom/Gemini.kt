@@ -180,7 +180,7 @@ object GeminiHttp {
 }
 
 /**
- * Live API 연결 하나. goAway 를 받거나 끊기면 다시 연결한다.
+ * Live API 연결 하나. goAway 를 받거나 끊기면 대화를 이어받아 다시 연결한다.
  * 콜백은 audio 를 빼고 모두 main 핸들러에서 온다.
  */
 class LiveSession(
@@ -195,6 +195,14 @@ class LiveSession(
     private val onToolCall: (id: String, name: String, args: JSONObject) -> Unit = { _, _, _ -> },
     private val onToolCancel: (id: String) -> Unit = {},
     private val onTurnComplete: () -> Unit = {},
+    /** 예고 없이 끊겨 다시 잇기 시작하면 true, 다시 이어지면 false. */
+    private val onLink: (lost: Boolean) -> Unit = {},
+    /** 연결을 새로 만들기 직전. 이전 연결의 도구 호출은 답할 수 없으므로 정리한다. */
+    private val onReset: () -> Unit = {},
+    private val log: (String) -> Unit = {},
+    /** 말이 인식됐는데 답이 없으면 다시 연결한다. 항상 답하는 대화에서만 켠다. */
+    private val watchResponse: Boolean = false,
+    initialHandle: String? = null,
 ) {
     @Volatile
     private var socket: WebSocket? = null
@@ -202,11 +210,26 @@ class LiveSession(
     @Volatile
     private var ready = false
     private var closed = false
-    private var handle: String? = null
-    private var retries = 0
+    private var everReady = false
+    private var down = false
+    private var attempt = 0
+    private var conflicts = 0
+    private val pendingTools = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    var handle: String? = initialHandle
+        private set
+
+    private val retry = Runnable { connect() }
+    private val setupTimeout = Runnable { socket?.let { lost(it, "setup timeout", rejected = false) } }
+    private val noResponse = Runnable { socket?.let { lost(it, "no response", rejected = false) } }
 
     fun connect() {
+        if (closed) return
         ready = false
+        pendingTools.clear()
+        main.removeCallbacks(noResponse)
+        main.removeCallbacks(setupTimeout)
+        main.postDelayed(setupTimeout, SETUP_TIMEOUT_MS)
         socket = GeminiHttp.live(key, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 main.post { if (webSocket === socket) webSocket.send(setup(handle).toString()) }
@@ -218,11 +241,13 @@ class LiveSession(
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                 webSocket.close(1000, null)
-                lost(webSocket, "$code $reason")
+                main.post { lost(webSocket, "$code $reason", rejected = true) }
             }
 
-            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) =
-                lost(webSocket, response?.let { "${it.code} ${it.message}" } ?: t.javaClass.simpleName)
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                val why = response?.let { "${it.code} ${it.message}" } ?: "${t.javaClass.simpleName} ${t.message.orEmpty()}"
+                main.post { lost(webSocket, why, rejected = response != null) }
+            }
         })
     }
 
@@ -239,23 +264,45 @@ class LiveSession(
         main.post {
             if (from !== socket || closed) return@post
             if (message.has("setupComplete")) {
+                main.removeCallbacks(setupTimeout)
                 ready = true
-                retries = 0
+                everReady = true
+                attempt = 0
+                conflicts = 0
+                if (down) {
+                    down = false
+                    log("AI 다시 연결됨")
+                    onLink(false)
+                }
                 onReady()
             }
             message.optJSONObject("toolCall")?.optJSONArray("functionCalls")?.let { calls ->
+                main.removeCallbacks(noResponse)
                 for (i in 0 until calls.length()) {
                     val call = calls.getJSONObject(i)
+                    pendingTools.add(call.optString("id"))
                     onToolCall(call.optString("id"), call.optString("name"), call.optJSONObject("args") ?: JSONObject())
                 }
             }
             message.optJSONObject("toolCallCancellation")?.optJSONArray("ids")?.let { ids ->
-                for (i in 0 until ids.length()) onToolCancel(ids.getString(i))
+                for (i in 0 until ids.length()) {
+                    pendingTools.remove(ids.getString(i))
+                    onToolCancel(ids.getString(i))
+                }
             }
             message.optJSONObject("serverContent")?.let { content ->
+                if (content.has("modelTurn") || content.has("outputTranscription") ||
+                    content.optBoolean("interrupted") || content.optBoolean("turnComplete")
+                ) main.removeCallbacks(noResponse)
                 if (content.optBoolean("interrupted")) onInterrupted()
                 content.optJSONObject("inputTranscription")?.optString("text")
-                    ?.takeIf { it.isNotEmpty() }?.let { onTranscript(true, it) }
+                    ?.takeIf { it.isNotEmpty() }?.let {
+                        if (watchResponse && pendingTools.isEmpty()) {
+                            main.removeCallbacks(noResponse)
+                            main.postDelayed(noResponse, RESPONSE_TIMEOUT_MS)
+                        }
+                        onTranscript(true, it)
+                    }
                 content.optJSONObject("outputTranscription")?.optString("text")
                     ?.takeIf { it.isNotEmpty() }?.let { onTranscript(false, it) }
                 if (content.optBoolean("turnComplete")) onTurnComplete()
@@ -264,26 +311,49 @@ class LiveSession(
                 if (it.optBoolean("resumable")) handle = it.optString("newHandle").ifEmpty { handle }
             }
             if (message.has("goAway")) {
+                log("서버가 연결 교체를 예고함")
                 socket?.close(1000, null)
+                onReset()
                 connect()
             }
         }
     }
 
-    private fun lost(from: WebSocket, reason: String) {
-        main.post {
-            if (from !== socket || closed) return@post
-            android.util.Log.w("Live", "closed: $reason")
-            // 설정이 거절되면(키, 모델 오류) 다시 해도 같으므로 바로 알린다.
-            if (ready && retries++ < 3) connect() else {
-                close()
-                onFailed(reason)
-            }
+    /** 메인 스레드에서 부른다. rejected 는 서버가 닫거나 거절한 경우. */
+    private fun lost(from: WebSocket, reason: String, rejected: Boolean) {
+        if (from !== socket || closed) return
+        log("AI 연결 끊김: $reason")
+        main.removeCallbacks(setupTimeout)
+        main.removeCallbacks(noResponse)
+        from.cancel()
+        socket = null
+        // 준비되기 전에 거절된 이어받기 핸들은 버리고 새 대화로 잇는다.
+        // "already connected" 는 서버가 끊긴 이전 연결을 아직 붙들고 있는 것이다. 한 번은 같은 핸들로 다시 해 보고,
+        // 또 거절되면 (1분 가까이 가기도 한다) 대화 맥락을 포기하고 새로 잇는다.
+        if (rejected && !ready && handle != null && ("already connected" !in reason || ++conflicts >= 2)) {
+            log("이전 대화를 이어받지 못해 새 대화로 잇습니다")
+            handle = null
         }
+        ready = false
+        // 처음부터 안 되는 것(키, 모델 오류)은 다시 해도 같으므로 바로 알린다.
+        if ((!everReady && rejected) || attempt >= RETRY_DELAYS_MS.size) {
+            close()
+            onFailed(reason)
+            return
+        }
+        if (!down) {
+            down = true
+            onLink(true)
+        }
+        onReset()
+        main.postDelayed(retry, RETRY_DELAYS_MS[attempt++])
     }
 
     /** 준비되기 전이나 전송이 밀려 있으면 버린다. */
     fun send(message: JSONObject) {
+        message.optJSONObject("toolResponse")?.optJSONArray("functionResponses")?.let { list ->
+            for (i in 0 until list.length()) pendingTools.remove(list.getJSONObject(i).optString("id"))
+        }
         val current = socket ?: return
         if (ready && current.queueSize() < 1_000_000) current.send(message.toString())
     }
@@ -291,7 +361,17 @@ class LiveSession(
     fun close() {
         closed = true
         ready = false
+        main.removeCallbacks(retry)
+        main.removeCallbacks(setupTimeout)
+        main.removeCallbacks(noResponse)
         socket?.close(1000, null)
         socket = null
+    }
+
+    private companion object {
+        // 합계 약 45초
+        val RETRY_DELAYS_MS = longArrayOf(500, 1_000, 2_000, 4_000, 8_000, 15_000, 15_000)
+        const val SETUP_TIMEOUT_MS = 15_000L
+        const val RESPONSE_TIMEOUT_MS = 12_000L
     }
 }
